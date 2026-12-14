@@ -122,27 +122,29 @@
       <article class="pcard">
         <div class="pcard-thumb photo-thumb"><img src="assets/img/alkkagi/gameplay.jpg" alt="증강 알까기 게임 화면" loading="lazy"></div>
         <div class="pcard-body">
-          <p class="kicker">팀 → 개인 운영 · 2026.10 – 운영 중</p>
+          <p class="kicker">팀 10일 → 개인 · 2026.10 – 진행 중</p>
           <h3>증강 알까기</h3>
-          <p class="pcard-sub">실시간 웹 대전 게임 배포·운영</p>
-          <p class="pcard-desc">1:1 온라인 대전 게임을 무료 PaaS에서 VM + Docker Compose + Cloudflare로 옮겨 월 1만 원 이하로 직접 운영합니다.</p>
+          <p class="pcard-sub">문서 기반 AI 협업 개발</p>
+          <p class="pcard-desc">개발자 2명이 각자 Claude Code·Codex와 10일 만에 만든 3D 웹 대전 게임. 구현보다 문서 체계와 AI 작업 규칙을 먼저 만들었습니다.</p>
           <button class="more-btn no-print" type="button" data-open="d-alkkagi">자세히 보기 →</button>
         </div>
         <div class="detail" id="d-alkkagi">
-          <p class="kicker">팀 2026.10 – 2026.11 · 개인 운영 2026.11 – 운영 중</p>
-          <h3>증강 알까기 — 실시간 웹 대전 게임 배포·운영</h3>
-          <p>알까기에 방해요소를 더한 1:1 온라인 대전 웹 게임입니다. 팀 기간에는 기능 구현과 작업·결정 기록 관리를 주도했고, 개인 운영으로 바꾼 뒤 인프라·보안·백업을 혼자 맡아 playalkkagi.com을 열었습니다.</p>
-          <p>“동시 접속 50명·가동률 95%·계정 손실 없음·월 1만 원 이하”를 운영 기준으로 정하고 호스팅을 다시 골랐습니다.</p>
-          <figure class="d-figure"><a href="assets/img/alkkagi/itch-deploy.png" target="_blank" rel="noopener" title="원본 크기로 보기"><img src="assets/img/alkkagi/itch-deploy.png" alt="증강 알까기 배포 경로와 실행 환경" loading="lazy"></a><figcaption>그림을 누르면 원본 크기로 열립니다</figcaption></figure>
+          <p class="kicker">팀 2026.10.27 – 11.05 · 개인 2026.11 – 진행 중</p>
+          <h3>증강 알까기 — 문서 기반 AI 협업 개발</h3>
+          <p>알까기에 방해요소 18종을 더한 3D 1:1 웹 대전 게임입니다. 개발자 2명이 각자 AI와 일하면 맥락이 사라지고, AI가 미정 사항을 혼자 정하고, 두 사람의 작업이 부딪힙니다. 그래서 구현을 4일 늦추고 문서 체계와 작업 규칙부터 만들었습니다.</p>
+          <div class="stats d-stats no-print">
+            <div class="stat"><b>4일 + 6일</b><span>문서·설계, 구현</span></div>
+            <div class="stat"><b>90</b><span>결정 기록(DEC)</span></div>
+            <div class="stat"><b>38 / 72</b><span>교차 리뷰를 거친 PR</span></div>
+          </div>
           <ul class="points">
-            <li>HostHatch 서울 VM($4/월) + Caddy + Cloudflare Full(strict) TLS, SSH 키 전용·root 로그인 차단·443은 Cloudflare 대역만 허용</li>
-            <li>pgBackRest로 Cloudflare R2에 WAL 1분 단위 연속 백업, 시점 복구 연습 9초 · 전체 백업 375초 → 12초 개선</li>
-            <li>VM 재부팅 후 컨테이너 자동 복구, 서버 프로세스 강제 종료 후 약 6초 만에 정상 · 백업 실패 Discord 알림 시험</li>
-            <li>CSP 등 보안 헤더, WebSocket 다른 출처 거부·메시지 4 KiB 상한·사용자별 입력 빈도 제한</li>
-            <li>PR마다 CI(검사·DB 테스트·비밀값 검사), main 보호</li>
+            <li>AGENTS.md에 "작업 목적 → 읽을 문서 → 쓸 곳" 표를 두어, Claude Code와 Codex가 새 세션마다 같은 기준에서 시작</li>
+            <li>결정·설계·작업·검증·PR을 ID 하나로 연결. 결정을 지우지 않고 대체 관계로 남겨 AI가 낡은 결정을 근거로 일하지 않게 함</li>
+            <li>"미정은 미정으로", "결과를 지어내지 않는다" 규칙을 리뷰어가 인용해 AI 산출물을 되돌림. 최악 조건을 다시 재게 해 1초 멈춤을 13.5ms로 줄임</li>
+            <li>개인 전환 후 회고의 빈틈을 CI·main 보호·운영 기준·DB 백업으로 메우는 중 (자동 배포·모니터링은 남은 일)</li>
           </ul>
+          <p class="d-note">수치는 팀 기간 기준(2026-11-05)</p>
           <div class="d-actions no-print">
-            <a class="dbtn" href="https://playalkkagi.com" target="_blank" rel="noopener">서비스 보기 ↗</a>
             <a class="dbtn" href="https://github.com/a4527/augmented-alkkagi" target="_blank" rel="noopener">GitHub 저장소 ↗</a>
             <a class="dbtn ghost" href="projects/#alkkagi">상세 기록 →</a>
           </div>
