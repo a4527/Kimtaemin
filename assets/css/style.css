@@ -151,52 +151,33 @@ figure { margin: 0; }
 }
 
 /* ===================================================================
-   이력서 메인: 왼쪽 고정 프로필 + 오른쪽 스크롤 본문
+   이력서 메인: 1단 레이아웃 (머리말 → 섹션 = 라벨 열 + 내용 열)
    =================================================================== */
-.shell {
-  max-width: 1160px; margin: 0 auto; padding: 0 40px;
-  display: grid; grid-template-columns: 340px 1fr; gap: 72px;
-}
-.side {
-  position: sticky; top: 0; height: 100vh;
-  display: flex; flex-direction: column; justify-content: space-between;
-  padding: 56px 0 40px;
-}
-.photo { width: 104px; height: 136px; object-fit: cover; border: 1px solid var(--line); margin-bottom: 24px; }
-.name { font-size: 34px; line-height: 1.2; letter-spacing: -.03em; font-weight: 800; }
-.name-en { font-size: 15px; color: var(--faint); margin-top: 4px; }
-.side-role { font-size: 14px; font-weight: 600; color: var(--accent); margin-top: 14px; }
+.shell { max-width: 860px; margin: 0 auto; padding: 0 40px; }
+.dot { color: var(--accent-2); }
 
-.facts { margin: 22px 0 0; display: grid; gap: 6px; font-size: 13.5px; }
-.facts div { display: grid; grid-template-columns: 52px 1fr; gap: 12px; }
-.facts dt { color: var(--faint); }
-.facts dd { margin: 0; color: var(--fg); }
-
-.side-nav { display: grid; gap: 4px; margin-top: 44px; }
-.side-nav a {
-  display: flex; align-items: center; gap: 14px;
-  font-size: 14px; font-weight: 600; color: var(--faint); padding: 6px 0;
-}
-.side-nav a::before {
-  content: ""; width: 28px; height: 1px; background: currentColor; transition: width .2s ease;
-}
-.side-nav a:hover, .side-nav a.active { color: var(--accent); }
-.side-nav a.active::before { width: 56px; background: var(--accent); }
-
-.mail { display: inline-block; font-size: 14px; font-weight: 600; padding-bottom: 4px; border-bottom: 1px solid var(--fg); }
-.side-links { display: flex; gap: 16px; margin-top: 12px; font-size: 13px; color: var(--muted); align-items: center; }
+/* 머리말 */
+.hero { display: flex; justify-content: space-between; gap: 40px; padding: 72px 0 56px; }
+.hero-name { font-size: 38px; line-height: 1.25; font-weight: 800; letter-spacing: -.03em; }
+.hero-name .bar { color: #c4c9d0; font-weight: 300; margin: 0 2px; }
+.hero-intro { font-size: 16px; color: var(--muted); margin-top: 10px; }
+.hero .mini { font-size: 19px; font-weight: 700; letter-spacing: -.01em; margin-top: 30px; }
+.kv { margin: 10px 0 0; display: grid; gap: 4px; font-size: 14.5px; }
+.kv div { display: flex; gap: 8px; }
+.kv dt { font-weight: 700; }
+.kv dd { margin: 0; }
+.kv .u { color: var(--accent-2); text-decoration: underline; text-underline-offset: 3px; }
+.photo { flex: none; width: 150px; height: 192px; object-fit: cover; margin-top: 76px; border: 1px solid var(--line); }
 .linkish { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 .linkish:hover { color: var(--accent); }
 
-.content { padding: 56px 0 64px; min-width: 0; }
-.block { padding-bottom: 72px; scroll-margin-top: 24px; }
-.block-title { font-size: 14px; font-weight: 700; color: var(--accent); letter-spacing: .02em; margin-bottom: 20px; }
+.content { padding: 0 0 64px; min-width: 0; }
+.block { padding-bottom: 64px; scroll-margin-top: 24px; }
+.block-title { font-size: 26px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 18px; }
+.block-title::after { content: "."; color: var(--accent-2); }
 
-/* 소개 */
-.about-head { font-size: 24px; line-height: 1.45; font-weight: 700; letter-spacing: -.02em; }
-.about-lead { font-size: 15.5px; color: var(--muted); margin-top: 16px; }
-.about-lead strong { color: var(--fg); }
-.ways { list-style: none; padding: 0; margin: 28px 0 0; border-top: 1px solid var(--line); counter-reset: w; }
+/* 저는 이렇게 일합니다 */
+.ways { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); counter-reset: w; }
 .ways li {
   counter-increment: w; display: grid; grid-template-columns: 170px 1fr; gap: 16px;
   padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 14px; margin: 0;
@@ -244,6 +225,16 @@ figure { margin: 0; }
 .line p.strong { color: var(--fg); margin-top: 0; }
 .inline-link { font-size: 13px; font-weight: 600; color: var(--accent); margin-left: 6px; }
 
+/* 기술: 그룹별 칩 */
+.skills { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 40px; border-top: 1px solid var(--line); padding-top: 22px; }
+.skill.wide { grid-column: 1 / -1; }
+.skill h3 { font-size: 14px; font-weight: 700; color: var(--accent); }
+.chips { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.chips li { margin: 0; font-size: 13.5px; padding: 4px 11px; background: var(--soft); border: 1px solid var(--line); border-radius: 999px; }
+.skill-note { font-size: 13px; color: var(--muted); margin-top: 8px; }
+.sub-when { font-size: 12.5px; font-weight: 400; color: var(--faint); margin-left: 6px; white-space: nowrap; }
+.line h3 + h3 { margin-top: 6px; }
+
 .content-foot { font-size: 12.5px; color: var(--faint); }
 
 /* 상세 모달 */
@@ -275,16 +266,13 @@ figure { margin: 0; }
 .dbtn.ghost:hover { background: var(--soft); color: var(--accent); }
 body.modal-open { overflow: hidden; }
 
-@media (max-width: 980px) {
-  .shell { grid-template-columns: 1fr; gap: 0; padding: 0 22px; }
-  .side { position: static; height: auto; padding: 40px 0 8px; }
-  .side-nav { display: none; }
-  .side-bottom { margin-top: 20px; }
-  .content { padding-top: 40px; }
-}
-@media (max-width: 620px) {
+@media (max-width: 680px) {
+  .shell { padding: 0 22px; }
+  .hero { padding-top: 44px; }
+  .hero-name { font-size: 30px; }
+  .photo { display: none; }
+  .skills { grid-template-columns: 1fr; }
   .pcard { grid-template-columns: 1fr; gap: 16px; }
   .line, .ways li { grid-template-columns: 1fr; gap: 2px; }
   .modal { padding: 40px 22px 28px; }
-  .about-head { font-size: 21px; }
 }

@@ -13,49 +13,50 @@
 
 <div class="shell">
 
-  <!-- ===== 왼쪽: 고정 프로필 ===== -->
-  <aside class="side">
-    <div class="side-top">
-      <img class="photo" src="assets/img/profile.jpg" alt="김태민 증명사진" onerror="this.remove()">
-      <h1 class="name">김태민</h1>
-      <p class="name-en">Kim Taemin</p>
-      <p class="side-role">SA · Cloud Engineer · DevOps Engineer</p>
+  <!-- ===== 머리말: 이름 · 한 줄 소개 · 연락처 ===== -->
+  <header class="hero">
+    <div class="hero-text">
+      <h1 class="hero-name">김태민 <span class="bar">|</span> Cloud Engineer<span class="dot">.</span></h1>
+      <p class="hero-intro">흐름을 그릴 수 있을 때까지 이해하고, 장애가 나도 빠르게 복구되는 인프라를 만듭니다.</p>
 
-      <dl class="facts">
-        <div><dt>학력</dt><dd>가천대학교 소프트웨어학과 · 2027.02 졸업 예정</dd></div>
-        <div><dt>교육</dt><dd>Megazone AI-Architect · KOSA AWS AI/Security</dd></div>
-        <div><dt>어학</dt><dd>JLPT N3 · 일본 워킹홀리데이 1년</dd></div>
-        <div><dt>거주</dt><dd>서울 동작구</dd></div>
-        <div><dt>생년</dt><dd>2001.05.29</dd></div>
+      <h2 class="mini">Contact<span class="dot">.</span></h2>
+      <dl class="kv">
+        <div><dt>Email.</dt><dd><a href="mailto:a45276835@gmail.com">a45276835@gmail.com</a></dd></div>
+        <div><dt>Location.</dt><dd>서울 동작구</dd></div>
       </dl>
 
-      <nav class="side-nav no-print" aria-label="목차">
-        <a href="#about">소개</a>
-        <a href="#projects">프로젝트</a>
-        <a href="#labs">실습</a>
-        <a href="#skills">기술</a>
-        <a href="#experience">경험</a>
-        <a href="#education">학력 · 자격</a>
-      </nav>
+      <h2 class="mini">Channel<span class="dot">.</span></h2>
+      <dl class="kv">
+        <div><dt>GitHub.</dt><dd><a class="u" href="https://github.com/a4527" target="_blank" rel="noopener">https://github.com/a4527</a></dd></div>
+        <div><dt>Blog.</dt><dd><a class="u" href="https://taemin01.tistory.com/" target="_blank" rel="noopener">https://taemin01.tistory.com</a></dd></div>
+        <div class="no-print"><dt>PDF.</dt><dd><button class="linkish u" type="button" data-action="pdf">이력서 PDF 저장</button></dd></div>
+      </dl>
     </div>
+    <img class="photo" src="assets/img/profile.jpg" alt="김태민 증명사진" onerror="this.remove()">
+  </header>
 
-    <div class="side-bottom">
-      <a class="mail" href="mailto:a45276835@gmail.com">a45276835@gmail.com</a>
-      <p class="side-links">
-        <a href="https://github.com/a4527" target="_blank" rel="noopener">GitHub ↗</a>
-        <a href="https://taemin01.tistory.com/" target="_blank" rel="noopener">Blog ↗</a>
-        <button class="linkish no-print" type="button" data-action="pdf">PDF 저장</button>
-      </p>
-    </div>
-  </aside>
-
-  <!-- ===== 오른쪽: 본문 ===== -->
   <main class="content">
 
-    <!-- 소개 -->
+    <!-- 기본 정보 -->
+    <section class="block" id="info">
+      <h2 class="block-title">Info</h2>
+      <div class="lines">
+        <div class="line"><span class="when">희망 직무</span><div><p class="strong">SA · Cloud Engineer · DevOps Engineer</p></div></div>
+        <div class="line"><span class="when">학력</span><div><h3>가천대학교 소프트웨어학과</h3><p>2027.02 졸업 예정 · 학점 3.98 / 4.5</p></div></div>
+        <div class="line"><span class="when">교육</span><div>
+          <h3>Megazone AI-Architect 과정 <span class="sub-when">2026.10 – 2027.04</span></h3>
+          <h3>Physical AI Vision-LLM 멀티모달 시스템 과정 <span class="sub-when">2026.10 – 2026.11</span></h3>
+          <p>NVIDIA Jetson Orin 기반 온디바이스 Vision–LLM 실습</p>
+          <h3>KOSA AWS AI/Security 부트캠프 <span class="sub-when">2026.07 – 2026.09</span></h3>
+        </div></div>
+        <div class="line"><span class="when">어학</span><div><h3>JLPT N3 (2023)</h3><p>일본 워킹홀리데이 1년</p></div></div>
+        <div class="line"><span class="when">자격</span><div><h3>운전면허 2종 보통</h3></div></div>
+      </div>
+    </section>
+
+    <!-- 일하는 방식 -->
     <section class="block" id="about">
-      <h2 class="block-title">소개</h2>
-      <p class="about-head">흐름을 그릴 수 있을 때까지 이해하고,<br>장애가 나도 빠르게 복구되는 인프라를 만듭니다</p>
+      <h2 class="block-title">저는 이렇게 일합니다</h2>
       <ol class="ways">
         <li><strong>흐름으로 이해한다</strong><span>새로운 기술은 왜 그렇게 동작하는지 이어서 이해하고, 아키텍처는 한눈에 보일 때까지 다시 그리며 정리합니다.</span></li>
         <li><strong>일부러 깨뜨려 본다</strong><span>장애·잘못된 배포·수동 설정 변경을 직접 일으켜, 감지와 복구가 설계대로 작동하는지 확인합니다.</span></li>
@@ -162,34 +163,42 @@ full     + ADR · RUNBOOK
       <a class="all-link no-print" href="projects/">AWS 마이그레이션 · PLOG 포함 전체 프로젝트 기록 (5) →</a>
     </section>
 
-    <!-- 실습 -->
-    <section class="block" id="labs">
-      <h2 class="block-title">실습</h2>
-      <div class="lines">
-        <div class="line">
-          <span class="when">진행 중</span>
-          <div><h3>AI 채팅 플랫폼 ECS 배포</h3>
-            <p>CodeCommit → CodePipeline → CodeBuild → CodeDeploy로 ECS(Fargate·EC2 ASG)에 Blue/Green 배포, 운영자 승인과 5xx 경보 자동 롤백. Public/Internal ALB, VPC 엔드포인트, ElastiCache Serverless, Bedrock 모델 allow-list</p></div>
-        </div>
-        <div class="line">
-          <span class="when">Linux</span>
-          <div><h3>네트워크 네임스페이스 패킷 흐름 <a class="inline-link" href="docs/netns-namespace-packet-lab.html" target="_blank" rel="noopener">정리 ↗</a></h3>
-            <p>네임스페이스와 브리지(br0)로 가상 네트워크를 만들고 라우팅 → ARP → 브리지 포워딩 단계별 패킷 이동을 정리</p></div>
-        </div>
-      </div>
-    </section>
-
     <!-- 기술 -->
     <section class="block" id="skills">
       <h2 class="block-title">기술</h2>
-      <div class="lines">
-        <div class="line"><span class="when">Cloud</span><div><p class="strong">AWS — ECS Fargate, ALB, Aurora Serverless v2, ElastiCache, S3, Lambda, API Gateway, Cognito, DynamoDB, EventBridge, SQS, Bedrock, GuardDuty, SSM, IAM</p></div></div>
-        <div class="line"><span class="when">IaC</span><div><p class="strong">Terraform (모듈 설계, S3 원격 state·잠금, drift 검사, PR plan·승인 apply), CloudFormation</p></div></div>
-        <div class="line"><span class="when">CI/CD</span><div><p class="strong">GitHub Actions, OIDC, Trivy(이미지·IaC 스캔), environment 승인, CodePipeline·CodeDeploy Blue/Green</p></div></div>
-        <div class="line"><span class="when">Container</span><div><p class="strong">Docker, Docker Compose, nginx, Caddy</p></div></div>
-        <div class="line"><span class="when">Observability</span><div><p class="strong">CloudWatch (지표·Logs Insights·대시보드·알람), SNS, CloudTrail, k6</p></div></div>
-        <div class="line"><span class="when">Ops · Network</span><div><p class="strong">Linux, systemd, pgBackRest, Cloudflare(DNS·TLS·R2), 네트워크 네임스페이스</p></div></div>
-        <div class="line"><span class="when">Backend</span><div><p class="strong">Java 17, Spring Boot, Spring Security(JWT), JPA, PostgreSQL, Redis</p></div></div>
+      <div class="skills">
+        <div class="skill wide">
+          <h3>Cloud · AWS</h3>
+          <ul class="chips"><li>ECS Fargate</li><li>ALB</li><li>Lambda</li><li>API Gateway</li><li>Cognito</li><li>DynamoDB</li><li>Aurora Serverless v2</li><li>ElastiCache</li><li>S3</li><li>EventBridge</li><li>SQS</li><li>Bedrock</li><li>GuardDuty</li><li>SSM</li><li>IAM</li></ul>
+        </div>
+        <div class="skill">
+          <h3>IaC</h3>
+          <ul class="chips"><li>Terraform</li><li>CloudFormation</li></ul>
+          <p class="skill-note">모듈 설계 · S3 원격 state·잠금 · drift 검사 · PR plan → 승인 apply</p>
+        </div>
+        <div class="skill">
+          <h3>CI/CD</h3>
+          <ul class="chips"><li>GitHub Actions</li><li>OIDC</li><li>Trivy</li><li>CodePipeline</li><li>CodeDeploy</li></ul>
+          <p class="skill-note">environment 승인 · 이미지·IaC 스캔 · Blue/Green 배포</p>
+        </div>
+        <div class="skill">
+          <h3>Observability</h3>
+          <ul class="chips"><li>CloudWatch</li><li>CloudTrail</li><li>SNS</li><li>k6</li></ul>
+          <p class="skill-note">지표 · Logs Insights · 대시보드 · 알람</p>
+        </div>
+        <div class="skill">
+          <h3>Container</h3>
+          <ul class="chips"><li>Docker</li><li>Docker Compose</li><li>nginx</li><li>Caddy</li></ul>
+        </div>
+        <div class="skill">
+          <h3>Ops · Network</h3>
+          <ul class="chips"><li>Linux</li><li>systemd</li><li>pgBackRest</li><li>Cloudflare</li></ul>
+          <p class="skill-note">DNS · TLS · R2 · 네트워크 네임스페이스</p>
+        </div>
+        <div class="skill">
+          <h3>Backend</h3>
+          <ul class="chips"><li>Java 17</li><li>Spring Boot</li><li>Spring Security</li><li>JPA</li><li>PostgreSQL</li><li>Redis</li></ul>
+        </div>
       </div>
     </section>
 
@@ -204,20 +213,6 @@ full     + ADR · RUNBOOK
         <div class="line"><span class="when">2021.03 – 2021.06</span><div><h3>정보보안 동아리</h3></div></div>
         <div class="line"><span class="when">2020.08 – 2021.08</span><div><h3>버거킹 · 조리 및 응대</h3></div></div>
         <div class="line"><span class="when">2020 – 2025</span><div><h3>밴드 동아리</h3></div></div>
-      </div>
-    </section>
-
-    <!-- 학력 · 교육 · 자격 -->
-    <section class="block" id="education">
-      <h2 class="block-title">학력 · 교육 · 자격</h2>
-      <div class="lines">
-        <div class="line"><span class="when">2026.10 – 2027.04</span><div><h3>Megazone AI-Architect 과정</h3></div></div>
-        <div class="line"><span class="when">2026.10 – 2026.11</span><div><h3>Physical AI Vision-LLM 멀티모달 시스템 과정</h3>
-          <p>NVIDIA Jetson Orin 기반 온디바이스 Vision–LLM 실습</p></div></div>
-        <div class="line"><span class="when">2026.07 – 2026.09</span><div><h3>KOSA AWS AI/Security 부트캠프</h3></div></div>
-        <div class="line"><span class="when">2027.02 졸업 예정</span><div><h3>가천대학교 소프트웨어학과</h3><p>학점 3.98 / 4.5</p></div></div>
-        <div class="line"><span class="when">어학</span><div><h3>JLPT N3 (2023)</h3></div></div>
-        <div class="line"><span class="when">자격</span><div><h3>운전면허 2종 보통</h3></div></div>
       </div>
     </section>
 

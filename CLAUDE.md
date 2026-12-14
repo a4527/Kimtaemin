@@ -6,14 +6,14 @@
 클라우드 엔지니어·DevOps 지원용 이력서와 포트폴리오 사이트. 이력서, 프로젝트 상세, PDF 만들기를 한 사이트에서 한다.
 
 - 저장소: https://github.com/a4527/Kimtaemin → GitHub Pages `https://a4527.github.io/Kimtaemin/` (main, `/` root)
-- 지금 디자인: jeongchanmin.vercel.app 느낌(왼쪽 고정 프로필 + 썸네일 카드 + 날짜 열 목록 + 모달), 강조색 남색 `#1b2f55`
+- 지금 디자인: chanhoan.github.io/resume 느낌의 1단 레이아웃(머리말 "이름 | 직무." + 한 줄 소개 + Contact·Channel, 섹션 제목 끝 파란 점 `#2557d6`) + 썸네일 카드·모달, 강조색 남색 `#1b2f55`
 - 참고한 스타일: heoyeon12.github.io/resume, jeongchanmin.vercel.app, chanhoan.github.io/resume, parksehyn.github.io — 깔끔한 그리드, 미니멀
 - 빌드 없는 정적 HTML/CSS/JS. 경로는 모두 상대 경로(하위 경로 `/Kimtaemin/`에서 동작해야 함)
 
 ## 구조
 | 파일 | 역할 |
 | --- | --- |
-| `index.html` | 이력서. 왼쪽 고정 프로필(사진·핵심 정보·목차·연락처) + 오른쪽 본문(소개, 프로젝트 카드 3개, 실습, 기술, 경험, 학력·자격). 카드의 "자세히 보기"는 카드 안 `.detail`을 모달로 띄움(PDF에서는 `.detail`의 요점 목록을 바로 인쇄) |
+| `index.html` | 이력서. 1단: 머리말(이름·한 줄 소개·Contact·Channel·사진) → Info(희망 직무·학력·교육·어학·자격) → 저는 이렇게 일합니다(3개) → 프로젝트 카드 3개 → 기술(그룹별 칩) → 경험. 카드의 "자세히 보기"는 카드 안 `.detail`을 모달로 띄움(PDF에서는 `.detail`의 요점 목록을 바로 인쇄) |
 | `projects/index.html` | 전체 프로젝트 5개 상세(왼쪽 고정 목차): Govlens, 증강 알까기, harness, AWS 마이그레이션, PLOG. 메인의 "상세 보기"는 `projects/#id`로 연결 |
 | `docs/*.html` | 다른 저장소의 정리 페이지 사본(이미지 base64 내장, 이미지 폴더 불필요). 원본이 바뀌면 다시 복사 |
 | `assets/css/style.css` | 화면: 섹션 = 라벨 열 + 내용 열 2열 그리드 |
@@ -22,25 +22,26 @@
 
 `docs/` 사본 원본:
 - `aws-migration.html`, `architecture-overview.html` ← `~/AWS-MIGRATION/docs/assets/`
-- `netns-namespace-packet-lab.html` ← `~/netns-namespace/` (메인 Labs 섹션에서 링크)
+- `netns-namespace-packet-lab.html` ← `~/netns-namespace/` (지금은 메인에서 링크하지 않음)
 - `assets/img/govlens/architecture.svg` ← `~/Govlens/service/docs/design/architecture/`
 
 ## 지금까지 정한 것
 - 핵심 성과 수치 섹션은 뺐다(전부 개인 프로젝트라 애매). 대신 "일하는 방식" 카드 3개. 수치는 각 프로젝트 안에만.
-- 기술 스택 섹션은 일단 유지, 뺄지 나중에 결정.
+- 기술 스택은 표 대신 그룹별 칩 + 한 줄 설명으로 표현(PDF에서는 쉼표로 이은 글).
 - 근거 자료는 GitHub 문서보다 `docs/` 정리 페이지를 우선 연결.
 - 프로젝트는 5개: PLOG(개인 2026.10–운영 중, 프로젝트 페이지에만), Govlens(팀 2026.08–09, 개인 고도화 2026.11–12), 증강 알까기(팀 2026.10–진행 중), harness(개인 2026.12), AWS 마이그레이션(개인 2026.07, 약 2주). 메인에는 Govlens·증강 알까기·harness 3개만.
-- Talkie, AI 뉴스 필터, netns 실습은 프로젝트에서 뺐다. 실습(netns, ECS = `~/ai-chat-on-aws`)은 프로젝트가 아니라 메인의 짧은 Labs 섹션에 넣는다.
+- Talkie, AI 뉴스 필터, netns 실습은 프로젝트에서 뺐다. 메인의 실습(Labs) 섹션도 뺐다(2026-12-14).
 - 동아리: 정보보안 동아리는 기타 경험에 활동 한 줄과 함께, 밴드는 한 줄만.
-- 메인 첫 소개 문구는 강점 위주(기준 세우고 숫자로 검증, 안전한 변경 경계, 고객 응대에서 익힌 설명력 → SA).
-- 희망 직무: SA, Cloud Engineer, DevOps Engineer.
+- 한 줄 소개: "흐름을 그릴 수 있을 때까지 이해하고, 장애가 나도 빠르게 복구되는 인프라를 만듭니다." + 일하는 방식 3개(흐름으로 이해한다 / 일부러 깨뜨려 본다 / 결정을 기록한다). 긴 소개 문단은 없앴다.
+- 희망 직무: SA, Cloud Engineer, DevOps Engineer. 머리말에는 Cloud Engineer만, 세 직무는 Info에.
+- 생년은 뺐다. 거주는 머리말 Contact에, 학력·교육·어학·자격은 Info 한곳에 모았다(맨 아래 학력 섹션 없음).
 - 담당 역할은 직무에 맞게 인프라·운영 쪽을 부각한다. Govlens = 팀 기간 Platform/Backend(A) + 개인 고도화, 증강 알까기 = 팀 기간 기능·기록 관리 주도 + 개인 운영 인프라 전담(playalkkagi.com). 근거는 각 저장소의 PROGRESS·worklog.
 
 ## 남은 일
 - 운전면허 취득 연도(지금은 날짜 없이 표시)
-- 증명사진: `assets/img/profile.jpg`에 넣으면 왼쪽 위에 표시(없으면 자동으로 숨김)
+- 증명사진: `assets/img/profile.jpg`에 넣으면 머리말 오른쪽에 표시(없으면 자동으로 숨김)
 - 화면 확인: `~/Talkie/app/node_modules/playwright-core` + `~/.cache/ms-playwright` Chromium으로 스크린샷·PDF 확인 가능
-- 검토: 기술 스택 유지 여부, 다크 모드·영문 버전, Actions로 resume.pdf 자동 생성
+- 검토: 다크 모드·영문 버전, Actions로 resume.pdf 자동 생성
 
 ## 미리보기
 ```bash
