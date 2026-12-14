@@ -30,13 +30,13 @@
       <h1 class="hero-name">김태민 <span class="bar">|</span> Cloud Engineer<span class="dot">.</span></h1>
       <p class="hero-intro">AI와 머리를 맞대며, 검증하고 지켜보고 되돌아갈 길이 있는 구조를 고민합니다.</p>
 
-      <h2 class="mini">Contact<span class="dot">.</span></h2>
+      <h2 class="mini">Contact</h2>
       <dl class="kv">
         <div><dt>Email.</dt><dd><a href="mailto:a45276835@gmail.com">a45276835@gmail.com</a></dd></div>
         <div><dt>Location.</dt><dd>서울 동작구</dd></div>
       </dl>
 
-      <h2 class="mini">Channel<span class="dot">.</span></h2>
+      <h2 class="mini">Channel</h2>
       <dl class="kv">
         <div><dt>GitHub.</dt><dd><a class="u" href="https://github.com/a4527" target="_blank" rel="noopener">https://github.com/a4527</a></dd></div>
         <div><dt>Blog.</dt><dd><a class="u" href="https://taemin01.tistory.com/" target="_blank" rel="noopener">https://taemin01.tistory.com</a></dd></div>
@@ -52,22 +52,21 @@
 
     <!-- 기본 정보 -->
     <section class="block" id="info">
-      <h2 class="block-title">Info</h2>
-      <div class="lines">
-        <div class="line"><span class="when">희망 직무</span><div><p class="strong">SA · Cloud Engineer · DevOps Engineer</p></div></div>
-        <div class="line"><span class="when">학력</span><div><h3>가천대학교 소프트웨어학과</h3><p>2027.02 졸업 예정 · 학점 3.98 / 4.5</p></div></div>
-        <div class="line"><span class="when">교육</span><div>
-          <h3>Megazone AI-Architect 과정 <span class="sub-when">2026.10 – 2027.04</span></h3>
-          <h3>KOSA AWS AI/Security 부트캠프 <span class="sub-when">2026.07 – 2026.09</span></h3>
-        </div></div>
-        <div class="line"><span class="when">어학</span><div><h3>JLPT N3 (2023)</h3><p>일본 워킹홀리데이 1년</p></div></div>
-        <div class="line"><span class="when">자격</span><div><h3>운전면허 2종 보통</h3></div></div>
+      <h2 class="block-title"><span class="eyebrow">Info</span>기본 정보</h2>
+      <div class="info-grid">
+        <div class="info wide"><p class="info-label">희망 직무</p><p class="info-main">SA · Cloud Engineer · DevOps Engineer</p></div>
+        <div class="info"><p class="info-label">학력</p><p class="info-main">가천대학교 소프트웨어학과</p><p class="info-sub">2027.02 졸업 예정 · 학점 3.98 / 4.5</p></div>
+        <div class="info"><p class="info-label">교육</p>
+          <p class="info-main">Megazone AI-Architect 과정</p><p class="info-sub">2026.10 – 2027.04</p>
+          <p class="info-main">KOSA AWS AI/Security 부트캠프</p><p class="info-sub">2026.07 – 2026.09</p></div>
+        <div class="info"><p class="info-label">어학</p><p class="info-main">JLPT N3 (2023)</p><p class="info-sub">일본 워킹홀리데이 1년</p></div>
+        <div class="info"><p class="info-label">자격</p><p class="info-main">운전면허 2종 보통</p></div>
       </div>
     </section>
 
     <!-- 일하는 방식 -->
     <section class="block" id="about">
-      <h2 class="block-title">저는 이렇게 일합니다</h2>
+      <h2 class="block-title"><span class="eyebrow">How I work</span>이렇게 일합니다</h2>
       <ol class="ways">
         <li><strong>흐름으로 이해한다</strong><span>새로운 기술은 왜 그렇게 동작하는지 이어서 이해하고, 아키텍처는 한눈에 보일 때까지 다시 그리며 정리합니다.</span></li>
         <li><strong>일부러 깨뜨려 본다</strong><span>장애·잘못된 배포·수동 설정 변경을 직접 일으켜, 감지와 복구가 설계대로 작동하는지 확인합니다.</span></li>
@@ -77,7 +76,7 @@
 
     <!-- 프로젝트 -->
     <section class="block" id="projects">
-      <h2 class="block-title">프로젝트</h2>
+      <h2 class="block-title"><span class="eyebrow">Projects</span>프로젝트</h2>
 
       <article class="pcard">
         <div class="pcard-thumb"><img src="assets/img/govlens/architecture.svg" alt="Govlens 구조도" loading="lazy"></div>
@@ -219,34 +218,39 @@
 
     <!-- 기술 -->
     <section class="block" id="skills">
-      <h2 class="block-title">기술</h2>
+      <h2 class="block-title"><span class="eyebrow">Skills</span>기술</h2>
       <div class="skills">
         <div class="skill">
           <h3>Cloud</h3>
-          <ul class="chips"><li>AWS</li></ul>
+          <p class="skill-name">AWS</p>
+          <p class="skill-use">Govlens · AWS 마이그레이션 — Lambda·ECS Fargate·Aurora·DynamoDB·S3·SQS</p>
         </div>
         <div class="skill">
           <h3>IaC</h3>
-          <ul class="chips"><li>Terraform</li><li>CloudFormation</li></ul>
+          <p class="skill-name">Terraform · CloudFormation</p>
+          <p class="skill-use">Terraform은 AWS 마이그레이션(모듈 13개)·Govlens 고객 환경, CloudFormation은 Govlens 플랫폼</p>
         </div>
         <div class="skill">
           <h3>CI/CD</h3>
-          <ul class="chips"><li>GitHub Actions</li></ul>
+          <p class="skill-name">GitHub Actions</p>
+          <p class="skill-use">세 프로젝트 모두 — OIDC 배포, 승인 단계, 자동 롤백·PR 검사</p>
         </div>
         <div class="skill">
           <h3>Observability</h3>
-          <ul class="chips"><li>CloudWatch</li></ul>
+          <p class="skill-name">CloudWatch</p>
+          <p class="skill-use">Govlens 알람 16개·X-Ray, AWS 마이그레이션 대시보드·알람·drift 감시</p>
         </div>
         <div class="skill">
           <h3>Container</h3>
-          <ul class="chips"><li>Docker</li></ul>
+          <p class="skill-name">Docker</p>
+          <p class="skill-use">AWS 마이그레이션 Compose 기준선 → ECS, 증강 알까기 Docker Compose 운영</p>
         </div>
       </div>
     </section>
 
     <!-- 경험 -->
     <section class="block" id="experience">
-      <h2 class="block-title">이런 일도 해 보았습니다</h2>
+      <h2 class="block-title"><span class="eyebrow">Experience</span>그 밖의 경험</h2>
       <div class="lines">
         <div class="line"><span class="when">2026.03 – 현재</span><div><h3>장인솥찜 서현 · 홀서빙 및 응대</h3></div></div>
         <div class="line"><span class="when">2025.03 – 2026.01</span><div><h3>해목 논현점 · 홀서빙 및 응대</h3></div></div>

@@ -22,11 +22,25 @@
   .content { padding: 0; }
   .block { padding: 12px 0 0; }
   .block-title { font-size: 11pt; margin-bottom: 6px; }
-  .ways li { grid-template-columns: 38mm 1fr; padding: 4px 0; font-size: 9pt; }
+  .block-title .eyebrow { display: none; }
+  .ways { gap: 6px; }
+  .ways li { padding: 6px 8px; break-inside: avoid; }
+  .ways li::before { font-size: 8pt; }
+  .ways strong { font-size: 9.5pt; margin-top: 2px; }
+  .ways span { font-size: 8.5pt; margin-top: 2px; line-height: 1.45; }
+  .info-grid { break-inside: avoid; }
+  .info { padding: 5px 8px; }
+  .info.wide { background: none; }
+  .info-label { font-size: 7.5pt; margin-bottom: 1px; }
+  .info-main, .info.wide .info-main { font-size: 9.5pt; }
+  .info-sub { font-size: 8.5pt; }
+  .info-sub + .info-main { margin-top: 3px; }
 
   /* 기술: 칩 대신 쉼표로 이은 글 */
-  .skills { gap: 4px 16px; padding-top: 6px; }
+  .skill { grid-template-columns: 26mm 1fr; column-gap: 6px; padding: 3px 0; break-inside: avoid; }
+  .skill-name { font-size: 9.5pt; }
   .skill h3 { font-size: 9pt; }
+  .skill-use { font-size: 8.5pt; }
   .chips { display: block; margin-top: 1px; font-size: 9pt; }
   .chips li { display: inline; padding: 0; border: 0; background: none; font-size: 9pt; }
   .chips li + li::before { content: ", "; }

@@ -6,7 +6,7 @@
 클라우드 엔지니어·DevOps 지원용 이력서와 포트폴리오 사이트. 이력서, 프로젝트 상세, PDF 만들기를 한 사이트에서 한다.
 
 - 저장소: https://github.com/a4527/Kimtaemin → GitHub Pages `https://a4527.github.io/Kimtaemin/` (main, `/` root)
-- 지금 디자인: chanhoan.github.io/resume 느낌의 1단 레이아웃(머리말 "이름 | 직무." + 한 줄 소개 + Contact·Channel, 섹션 제목 끝 파란 점 `#2557d6`) + 썸네일 카드·모달, 강조색 남색 `#1b2f55`
+- 지금 디자인: chanhoan.github.io/resume 느낌의 1단 레이아웃(머리말 "이름 | 직무." + 한 줄 소개 + Contact·Channel, 섹션 제목은 작은 파란 영어 라벨(INFO·HOW I WORK·PROJECTS·SKILLS·EXPERIENCE, `#2557d6`) + 한국어 제목. 기본 정보는 칸 카드, 일하는 방식은 카드 3장) + 썸네일 카드·모달, 강조색 남색 `#1b2f55`
 - 참고한 스타일: heoyeon12.github.io/resume, jeongchanmin.vercel.app, chanhoan.github.io/resume, parksehyn.github.io — 깔끔한 그리드, 미니멀
 - 빌드 없는 정적 HTML/CSS/JS. 경로는 모두 상대 경로(하위 경로 `/Kimtaemin/`에서 동작해야 함)
 
@@ -25,7 +25,7 @@
 
 ## 지금까지 정한 것
 - 핵심 성과 수치 섹션은 뺐다(전부 개인 프로젝트라 애매). 대신 "일하는 방식" 카드 3개. 수치는 각 프로젝트 안에만.
-- 기술은 핵심만: Cloud(AWS) · IaC(Terraform, CloudFormation) · CI/CD(GitHub Actions) · Observability(CloudWatch) · Container(Docker). 표 대신 칩(PDF에서는 쉼표 글).
+- 기술은 핵심만: Cloud(AWS) · IaC(Terraform, CloudFormation) · CI/CD(GitHub Actions) · Observability(CloudWatch) · Container(Docker). 2026-12-14부터 칩 대신 줄 목록: 분야(회색) | 기술 이름(굵게) + 어디에 썼는지 한 줄(프로젝트 근거).
 - 근거 자료는 GitHub 저장소·문서 링크만. 원문 정리 페이지는 공개하지 않는다(예전 `docs/` 사본은 커밋 기록에만 남아 있음).
 - 프로젝트 내용은 3단계: 메인 카드(10초) → "자세히 보기" 모달(1분 요약) → 프로젝트 페이지(자세한 글). 모달과 프로젝트 페이지 내용이 겹치지 않게 한다.
 - 프로젝트 페이지는 프로젝트마다 같은 틀(2026-12-14): 머리말 → 바뀐 것(전후 카드 3장 `.ba`) → 내가 한 일(`.did`, 행동 + "→ 결과") → 대표 사례 2개(`.case`) → 구조와 판단(그림 + 표 1개) → 자세한 기록 펼치기(`details.more`, 안의 제목은 `h4.more-h`라 목차에 안 나옴, PDF에서는 뺌) → 한계와 근거. 처음 보이는 분량을 줄이고, 나머지 글은 지우지 않고 접는 영역에 둔다.
