@@ -6,18 +6,19 @@
 클라우드 엔지니어·DevOps 지원용 이력서와 포트폴리오 사이트. 이력서, 프로젝트 상세, PDF 만들기를 한 사이트에서 한다.
 
 - 저장소: https://github.com/a4527/Kimtaemin → GitHub Pages `https://a4527.github.io/Kimtaemin/` (main, `/` root)
+- 지금 디자인: jeongchanmin.vercel.app 느낌(왼쪽 고정 프로필 + 썸네일 카드 + 날짜 열 목록 + 모달), 강조색 남색 `#1b2f55`
 - 참고한 스타일: heoyeon12.github.io/resume, jeongchanmin.vercel.app, chanhoan.github.io/resume, parksehyn.github.io — 깔끔한 그리드, 미니멀
 - 빌드 없는 정적 HTML/CSS/JS. 경로는 모두 상대 경로(하위 경로 `/Kimtaemin/`에서 동작해야 함)
 
 ## 구조
 | 파일 | 역할 |
 | --- | --- |
-| `index.html` | 이력서. 메인 프로젝트 3개(Govlens, 증강 알까기, harness) + "전체 프로젝트 보기" |
+| `index.html` | 이력서. 왼쪽 고정 프로필(사진·핵심 정보·목차·연락처) + 오른쪽 본문(소개, 프로젝트 카드 3개, 실습, 기술, 경험, 학력·자격). 카드의 "자세히 보기"는 카드 안 `.detail`을 모달로 띄움(PDF에서는 `.detail`의 요점 목록을 바로 인쇄) |
 | `projects/index.html` | 전체 프로젝트 5개 상세(왼쪽 고정 목차): Govlens, 증강 알까기, harness, AWS 마이그레이션, PLOG. 메인의 "상세 보기"는 `projects/#id`로 연결 |
 | `docs/*.html` | 다른 저장소의 정리 페이지 사본(이미지 base64 내장, 이미지 폴더 불필요). 원본이 바뀌면 다시 복사 |
 | `assets/css/style.css` | 화면: 섹션 = 라벨 열 + 내용 열 2열 그리드 |
 | `assets/css/print.css` | PDF(A4 인쇄). 프로젝트 페이지는 프로젝트마다 새 페이지 |
-| `assets/js/main.js` | PDF 저장 버튼(window.print), 목차 현재 위치 표시 |
+| `assets/js/main.js` | PDF 저장 버튼(window.print), 목차 현재 위치 표시, 프로젝트 상세 모달 |
 
 `docs/` 사본 원본:
 - `aws-migration.html`, `architecture-overview.html` ← `~/AWS-MIGRATION/docs/assets/`
@@ -37,7 +38,8 @@
 
 ## 남은 일
 - 운전면허 취득 연도(지금은 날짜 없이 표시)
-- 실제 브라우저로 화면·PDF 확인(아직 브라우저로 본 적 없음)
+- 증명사진: `assets/img/profile.jpg`에 넣으면 왼쪽 위에 표시(없으면 자동으로 숨김)
+- 화면 확인: `~/Talkie/app/node_modules/playwright-core` + `~/.cache/ms-playwright` Chromium으로 스크린샷·PDF 확인 가능
 - 검토: 기술 스택 유지 여부, 다크 모드·영문 버전, Actions로 resume.pdf 자동 생성
 
 ## 미리보기

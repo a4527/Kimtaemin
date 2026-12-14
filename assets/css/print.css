@@ -2,46 +2,55 @@
 @page { size: A4; margin: 14mm 14mm 16mm; }
 
 @media print {
-  :root { --label: 120px; }
-  body { font-size: 10pt; line-height: 1.55; color: #000; }
-  .nav, .footer, .no-print, .btn { display: none !important; }
+  body { font-size: 10pt; line-height: 1.5; color: #000; }
+  .nav, .footer, .no-print, .btn, .modal { display: none !important; }
   .print-only { display: block; }
-
-  .page { max-width: none; padding: 0; }
-  .hero { padding-bottom: 14px; }
-  .hero h1 { font-size: 22pt; margin-top: 0; }
-  .hero-role { font-size: 12pt; }
-  .hero-lead { font-size: 10.5pt; margin-top: 10px; max-width: none; }
-  .hero-meta { margin-top: 10px; font-size: 9pt; }
-  .hero-meta a { border: 0; }
-
-  .section { padding: 14px 0; gap: 14px; }
-  .section-title { font-size: 8pt; }
-  .section-title span { font-size: 10.5pt; }
-  .section-body > * + * { margin-top: 10px; }
-
-  .card, .metric { padding: 8px 10px; border-color: #ccc; }
-  .card p { font-size: 9pt; }
-  .metric-value { font-size: 14pt; }
-  .metric-label { font-size: 8pt; }
-  .grid-4 { grid-template-columns: repeat(4, 1fr); }
-  .grid-3 { grid-template-columns: repeat(3, 1fr); }
-  .grid { gap: 8px; }
-
-  .row { grid-template-columns: 90px 1fr; font-size: 9.5pt; }
-  .tag { font-size: 8pt; padding: 0 6px; background: none; }
-
-  .project { padding-bottom: 12px; }
-  .project + .project { padding-top: 12px; }
-  .project-head h3 { font-size: 12pt; }
-  .project ul, .project-sub { font-size: 9.5pt; }
-  .project-links a { color: #000; }
-  /* 링크는 PDF에서 주소를 함께 보여준다 */
-  .project-links a[href^="http"]::after { content: " (" attr(href) ")"; font-weight: 400; color: #555; }
-
-  .section, .project, .card, .metric, .timeline-item, .figure, .issue { break-inside: avoid; }
-  h2, h3 { break-after: avoid; }
   a { color: inherit; }
+  h2, h3 { break-after: avoid; }
+
+  /* 메인 이력서: 왼쪽 고정 영역을 위쪽 머리말로 */
+  .shell { display: block; max-width: none; padding: 0; }
+  .side { position: static; height: auto; padding: 0 0 12px; display: block; border-bottom: 1px solid #ccc; }
+  .photo { float: right; width: 26mm; height: 34mm; margin: 0 0 0 12px; }
+  .name { font-size: 22pt; }
+  .name-en { font-size: 10pt; margin-top: 0; }
+  .side-role { font-size: 10pt; margin-top: 4px; }
+  .facts { margin-top: 8px; grid-template-columns: 1fr 1fr; gap: 2px 16px; font-size: 9pt; }
+  .side-bottom { margin-top: 8px; }
+  .mail { font-size: 9.5pt; border: 0; padding: 0; }
+  .side-links { margin-top: 2px; font-size: 9pt; }
+  .side-links a[href^="http"]::after { content: " " attr(href); color: #555; }
+
+  .content { padding: 0; }
+  .block { padding: 12px 0 0; }
+  .block-title { font-size: 10pt; margin-bottom: 6px; }
+  .about-head { font-size: 12.5pt; }
+  .about-lead { font-size: 9.5pt; margin-top: 4px; color: #222; }
+  .ways { margin-top: 8px; }
+  .ways li { grid-template-columns: 38mm 1fr; padding: 4px 0; font-size: 9pt; }
+
+  /* 프로젝트: 썸네일·모달 대신 핵심 내용을 바로 인쇄 */
+  .pcard { display: block; break-inside: avoid; }
+  .pcard + .pcard { margin-top: 10px; }
+  .pcard-thumb, .pcard-desc { display: none; }
+  .pcard h3 { font-size: 12pt; display: inline; }
+  .pcard-sub { display: inline; font-size: 9.5pt; margin-left: 6px; }
+  .kicker { font-size: 8.5pt; }
+  .detail { display: block; }
+  .detail > .kicker, .detail > h3, .detail > p, .detail figure { display: none; }
+  .points { margin-top: 3px; font-size: 9pt; }
+  .points li + li { margin-top: 1px; }
+
+  .line { grid-template-columns: 34mm 1fr; padding: 4px 0; break-inside: avoid; }
+  .line .when { font-size: 8.5pt; }
+  .line h3 { font-size: 9.5pt; }
+  .line p { font-size: 8.5pt; margin-top: 0; }
+  .print-foot { margin-top: 12px; font-size: 8.5pt; color: #555; }
+
+  /* 프로젝트 상세 페이지 공통 */
+  .page { max-width: none; padding: 0; }
+  .tag { font-size: 8pt; padding: 0 6px; background: none; }
+  .figure, .issue { break-inside: avoid; }
 }
 
 @media print {

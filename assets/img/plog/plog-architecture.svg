@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="720" viewBox="0 0 1120 720" role="img" aria-labelledby="title desc" xml:lang="ko">
+  <title id="title">PLOG 운영 배치도</title>
+  <desc id="desc">GitHub에서 Vercel에 배포한다. 사용자가 Vercel 웹 화면에 접근해 Google Drive의 제출 서류 링크를 연다. ChatGPT 예약 작업은 채용 사이트의 공고를 확인한 뒤 Vercel에 OAuth로 연결한다. Vercel은 Neon의 앱 DB를 사용하고 별도 Neon Auth 프로젝트의 토큰을 검증한다.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7.3" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 8 4 0 8Z" fill="#34445b"/></marker>
+    <marker id="purple-arrow" markerWidth="8" markerHeight="8" refX="7.3" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 8 4 0 8Z" fill="#7751a9"/></marker>
+    <symbol id="git" viewBox="0 0 32 32"><path d="M8 8v16m16-16v4a9 9 0 0 1-9 9H8"/><circle cx="8" cy="6" r="3"/><circle cx="8" cy="26" r="3"/><circle cx="24" cy="6" r="3"/></symbol>
+    <symbol id="browser" viewBox="0 0 32 32"><rect x="4" y="6" width="24" height="20" rx="2"/><path d="M4 12h24m-18 6h6m-6 4h12"/></symbol>
+    <symbol id="drive" viewBox="0 0 32 32"><path d="M11 5h10l9 16-5 6H7l-5-6zm0 0 9 16M2 21h28M21 5 7 27"/></symbol>
+    <symbol id="calendar" viewBox="0 0 32 32"><rect x="5" y="7" width="22" height="21" rx="3"/><path d="M5 14h22M11 4v6m10-6v6m-11 12 4 4 8-8"/></symbol>
+    <symbol id="web" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12"/><ellipse cx="16" cy="16" rx="5" ry="12"/><path d="M4 16h24"/></symbol>
+    <symbol id="triangle" viewBox="0 0 32 32"><path d="M16 5 30 28H2Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="functions" viewBox="0 0 32 32"><path d="m10 8-8 8 8 8m12-16 8 8-8 8m-3-19-6 22"/></symbol>
+    <symbol id="db" viewBox="0 0 32 32"><ellipse cx="16" cy="7" rx="11" ry="4"/><path d="M5 7v17c0 6 22 6 22 0V7M5 15c0 6 22 6 22 0"/></symbol>
+    <symbol id="lock" viewBox="0 0 32 32"><rect x="6" y="14" width="20" height="14" rx="3"/><path d="M10 14V9a6 6 0 0 1 12 0v5m-6 5v4"/></symbol>
+    <style>
+      text{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans CJK KR",system-ui,sans-serif;fill:#18273a}
+      .title{font-size:28px;font-weight:780;letter-spacing:-.5px}.group-title{font-size:18px;font-weight:750}
+      .label{font-size:15px;font-weight:700}.minor{font-size:13px;fill:#4b5a6c}
+      .flow,.auth{fill:none;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+      .flow{stroke:#34445b;marker-end:url(#arrow)}.auth{stroke:#7751a9;stroke-dasharray:5 5;marker-end:url(#purple-arrow)}
+      .icon{color:#fff;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+      .auth-label{fill:#674395}
+    </style>
+  </defs>
+
+  <rect width="1120" height="720" fill="#fff"/>
+  <rect x="1" y="1" width="1118" height="718" fill="none" stroke="#27374d" stroke-width="2"/>
+  <path d="M1 83h1118" stroke="#dce3ec"/>
+  <rect x="28" y="24" width="7" height="37" fill="#5540a0"/>
+  <text class="title" x="51" y="52">PLOG 운영 배치도</text>
+
+  <!-- Deployment source -->
+  <rect x="480" y="108" width="48" height="48" rx="3" fill="#334258"/>
+  <use href="#git" class="icon" x="491" y="119" width="26" height="26"/>
+  <text class="label" x="545" y="128">GitHub</text>
+  <text class="minor" x="545" y="149">PLOG · main</text>
+  <path class="flow" d="M504 156v37"/>
+  <text class="minor" x="515" y="180">자동 배포</text>
+
+  <!-- Vercel project boundary -->
+  <rect x="344" y="193" width="356" height="379" fill="#f9fafc" stroke="#8999ad" stroke-width="1.4"/>
+  <rect x="344" y="193" width="39" height="39" fill="#18273a"/>
+  <use href="#triangle" class="icon" x="352" y="200" width="23" height="23"/>
+  <text class="group-title" x="396" y="217">Vercel</text>
+  <text class="minor" x="675" y="217" text-anchor="end">career-dashboard</text>
+
+  <rect x="388" y="255" width="264" height="108" fill="#fff" stroke="#7895b9"/>
+  <rect x="405" y="287" width="47" height="47" rx="2" fill="#4576ad"/>
+  <use href="#browser" class="icon" x="415" y="297" width="27" height="27"/>
+  <text class="label" x="468" y="308">웹 화면</text>
+  <text class="minor" x="468" y="331">대시보드 · 채용공고</text>
+
+  <rect x="388" y="394" width="264" height="153" fill="#fff" stroke="#7895b9"/>
+  <rect x="405" y="443" width="47" height="47" rx="2" fill="#4576ad"/>
+  <use href="#functions" class="icon" x="415" y="453" width="27" height="27"/>
+  <text class="label" x="468" y="464">Node.js Functions</text>
+  <text class="minor" x="468" y="487">공개 조회 · 개인 관리 · MCP</text>
+
+  <!-- External clients and services -->
+  <rect x="100" y="285" width="48" height="48" rx="3" fill="#4576ad"/>
+  <use href="#browser" class="icon" x="111" y="296" width="26" height="26"/>
+  <text class="label" x="124" y="353" text-anchor="middle">사용자</text>
+
+  <rect x="831" y="268" width="48" height="48" rx="3" fill="#ad742e"/>
+  <use href="#drive" class="icon" x="842" y="279" width="26" height="26"/>
+  <text class="label" x="894" y="289">Google Drive</text>
+  <text class="minor" x="894" y="310">제출 서류 원본</text>
+
+  <rect x="285" y="428" width="48" height="48" rx="3" fill="#348171"/>
+  <use href="#calendar" class="icon" x="296" y="439" width="26" height="26"/>
+  <text class="label" x="274" y="415" text-anchor="middle">ChatGPT 예약 작업</text>
+
+  <rect x="100" y="428" width="48" height="48" rx="3" fill="#465269"/>
+  <use href="#web" class="icon" x="111" y="439" width="26" height="26"/>
+  <text class="label" x="124" y="496" text-anchor="middle">채용 사이트</text>
+
+  <!-- Separate Neon project boundaries -->
+  <rect x="802" y="323" width="274" height="283" fill="#f7fbf9" stroke="#64a395" stroke-width="1.4"/>
+  <rect x="802" y="323" width="39" height="39" fill="#348171"/>
+  <use href="#db" class="icon" x="810" y="330" width="23" height="23"/>
+  <text class="group-title" x="854" y="347">Neon</text>
+
+  <rect x="831" y="372" width="216" height="84" fill="#fff" stroke="#64a395"/>
+  <rect x="845" y="391" width="46" height="46" rx="2" fill="#348171"/>
+  <use href="#db" class="icon" x="855" y="401" width="26" height="26"/>
+  <text class="label" x="903" y="410">PostgreSQL</text>
+  <text class="minor" x="903" y="433">공고 · 지원 · 작업 이력</text>
+
+  <rect x="831" y="478" width="216" height="84" fill="#fff" stroke="#967bbd"/>
+  <rect x="845" y="497" width="46" height="46" rx="2" fill="#7751a9"/>
+  <use href="#lock" class="icon" x="855" y="507" width="26" height="26"/>
+  <text class="label" x="903" y="516">Neon Auth</text>
+  <text class="minor" x="903" y="539">별도 인증 프로젝트</text>
+
+  <!-- Connectors -->
+  <path class="flow" d="M148 309H388"/>
+  <path class="flow" d="M652 292H831"/>
+  <text class="minor" x="755" y="279" text-anchor="middle">서류 링크 열기</text>
+  <path class="flow" d="M520 363V394"/>
+  <path class="flow" d="M333 452H388"/>
+  <text class="minor" x="360" y="441" text-anchor="middle">MCP</text>
+  <path class="flow" d="M285 452H148"/>
+  <text class="minor" x="214" y="439" text-anchor="middle">원문 확인</text>
+  <path class="flow" d="M652 414H831"/>
+  <text class="minor" x="742" y="402" text-anchor="middle">DB 연결</text>
+  <path class="auth" d="M652 520H831"/>
+  <text class="minor auth-label" x="745" y="507" text-anchor="middle">공개 키 조회</text>
+  <path class="auth" d="M309 476V647H939V562"/>
+  <text class="minor auth-label" x="624" y="637" text-anchor="middle">OAuth 토큰 요청</text>
+</svg>
