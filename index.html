@@ -125,25 +125,54 @@
           <p class="kicker">팀 10일 → 개인 · 2026.10 – 진행 중</p>
           <h3>증강 알까기</h3>
           <p class="pcard-sub">문서 기반 AI 협업 개발</p>
-          <p class="pcard-desc">개발자 2명이 각자 Claude Code·Codex와 10일 만에 만든 3D 웹 대전 게임. 구현보다 문서 체계와 AI 작업 규칙을 먼저 만들었습니다.</p>
+          <p class="pcard-desc">개발자 2명이 각자 Claude Code·Codex와 10일 만에 만든 3D 웹 대전 게임. AI가 읽고 따르는 문서 체계·작업 규칙·검증 관문(하네스)을 구현보다 먼저 설계했습니다.</p>
           <button class="more-btn no-print" type="button" data-open="d-alkkagi">자세히 보기 →</button>
         </div>
         <div class="detail" id="d-alkkagi">
           <p class="kicker">팀 2026.10.27 – 11.05 · 개인 2026.11 – 진행 중</p>
           <h3>증강 알까기 — 문서 기반 AI 협업 개발</h3>
-          <p>알까기에 방해요소 18종을 더한 3D 1:1 웹 대전 게임입니다. 개발자 2명이 각자 AI와 일하면 맥락이 사라지고, AI가 미정 사항을 혼자 정하고, 두 사람의 작업이 부딪힙니다. 그래서 구현을 4일 늦추고 문서 체계와 작업 규칙부터 만들었습니다.</p>
+          <p>알까기에 방해요소 18종을 더한 3D 1:1 웹 대전 게임을 개발자 2명이 각자 Claude Code·Codex와 10일 만에 만들었습니다. AI는 대화가 끝나면 맥락을 잊고, 비어 있는 결정을 그럴듯하게 채우고, 돌리지 않은 검증을 통과로 적습니다. 그래서 구현을 4일 늦추고 <strong>AI가 읽고 따르는 하네스</strong>(문서 체계·작업 규칙·검증 관문)부터 설계했습니다.</p>
           <div class="stats d-stats no-print">
             <div class="stat"><b>4일 + 6일</b><span>문서·설계, 구현</span></div>
             <div class="stat"><b>90</b><span>결정 기록(DEC)</span></div>
             <div class="stat"><b>38 / 72</b><span>교차 리뷰를 거친 PR</span></div>
           </div>
-          <ul class="points">
-            <li>AGENTS.md에 "작업 목적 → 읽을 문서 → 쓸 곳" 표를 두어, Claude Code와 Codex가 새 세션마다 같은 기준에서 시작</li>
-            <li>결정·설계·작업·검증·PR을 ID 하나로 연결. 결정을 지우지 않고 대체 관계로 남겨 AI가 낡은 결정을 근거로 일하지 않게 함</li>
-            <li>"미정은 미정으로", "결과를 지어내지 않는다" 규칙을 리뷰어가 인용해 AI 산출물을 되돌림. 최악 조건을 다시 재게 해 1초 멈춤을 13.5ms로 줄임</li>
-            <li>개인 전환 후 회고의 빈틈을 CI·main 보호·운영 기준·DB 백업으로 메우는 중 (자동 배포·모니터링은 남은 일)</li>
+
+          <h4 class="d-h no-print">문서 체계 — AI의 진입점과 작업 범위</h4>
+          <ul class="points no-print">
+            <li><code>CLAUDE.md</code>는 <code>@AGENTS.md</code> 한 줄. Claude Code와 Codex가 같은 진입점에서 같은 규칙으로 시작</li>
+            <li>AGENTS.md의 "작업 목적 → 읽을 문서 → 쓸 곳" 표로 AI가 지금 일에 필요한 문서만 읽음</li>
+            <li>문서마다 답하는 질문은 하나(PRD 무엇을 · DECISIONS 언제 승인 · ADR 왜 · DESIGN 어떻게 · TASKS 언제 완료 · worklog 무엇을 확인), 한 정보는 한 문서에만 두고 나머지는 링크</li>
+            <li>AI 규칙 5개: 승인된 범위만 · 미정은 미정으로 · 결과를 지어내지 않는다 · 남의 변경을 덮지 않는다 · 비밀값은 어디에도</li>
           </ul>
-          <p class="d-note">수치는 팀 기간 기준(2026-11-05)</p>
+
+          <h4 class="d-h no-print">ID로 잇기 — 결정부터 병합까지</h4>
+          <ul class="points no-print">
+            <li>결정 DEC → 설계 → 작업 IMPL(수용 기준) → worklog → PR이 번호로 연결돼, "DEC-055를 반영해" 한마디로 AI가 읽고 고칠 곳이 정해짐</li>
+            <li>결정은 지우지 않고 "일부 대체(DEC-067)"로 남겨, 새 세션의 AI가 낡은 결정을 근거로 일하지 않음</li>
+          </ul>
+
+          <h4 class="d-h no-print">작업 분배 — 겹치지 않게 나누고, 만나는 곳은 먼저 고정</h4>
+          <ul class="points no-print">
+            <li>게임 줄(본인)과 서버·계정 줄로 나누고, 두 줄이 만나는 타입은 shared 패키지(Zod 스키마)에 먼저 고정</li>
+            <li>8단계 흐름: 작업 선택 → 문서 확인 → <strong>계약 합의</strong> → 구현·검증 → worklog → PR → <strong>상대 리뷰</strong> → 병합. 결정은 사람이 승인하고 완료는 상대 리뷰 뒤에만</li>
+            <li>Claude와 Codex에 문서 정합성을 따로 검사시켜 대조 — 한쪽만 찾은 결함이 실제로 있었음</li>
+          </ul>
+
+          <h4 class="d-h no-print">코드로 막은 경계</h4>
+          <ul class="points no-print">
+            <li>게임 엔진이 DOM·네트워크·DB를 import하면 ESLint가 실패. 시계·전송만 주입받아 같은 엔진이 로컬 2인·AI 대전·온라인에서 그대로 돎</li>
+          </ul>
+
+          <ul class="points print-only">
+            <li>Claude Code·Codex 공통 진입점 AGENTS.md와 "작업 목적 → 읽을 문서 → 쓸 곳" 표, AI 작업 규칙 5개로 하네스 설계</li>
+            <li>결정·설계·작업·검증·PR을 ID로 연결하고 결정은 대체 관계로 남김 (결정 기록 90건)</li>
+            <li>게임·서버 두 줄로 분배, 만나는 타입을 먼저 고정, 상대 리뷰 뒤에만 완료 (교차 리뷰 PR 38/72)</li>
+          </ul>
+
+          <h4 class="d-h no-print">대표 사례 — 내가 만든 규칙에 내 PR이 걸렸다</h4>
+          <p class="d-case no-print">AI가 게임 엔진을 구현하면서 미정이던 발사 각도 범위를 문서에서 확정으로 바꿈 → B가 리뷰에서 AGENTS.md의 "미정 사항을 임의로 확정하지 않는다"를 그대로 인용해 되돌리라고 함 → 문서를 "미정(제안)"으로 되돌리고, 다음 날 사용자가 골라 DEC-061로 확정. <strong>규칙은 리뷰어가 인용할 수 있는 기준이어야 작동합니다.</strong></p>
+          <p class="d-note">수치는 팀 기간 기준(2026-11-05). 이 구조를 일반화한 것이 project-harness입니다.</p>
           <div class="d-actions no-print">
             <a class="dbtn" href="https://github.com/a4527/augmented-alkkagi" target="_blank" rel="noopener">GitHub 저장소 ↗</a>
             <a class="dbtn ghost" href="projects/#alkkagi">상세 기록 →</a>
