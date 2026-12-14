@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>김태민 · Cloud / DevOps Engineer</title>
+  <meta name="description" content="클라우드 엔지니어·DevOps 지원자 김태민의 이력서와 포트폴리오">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/print.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="nav-brand" href="./">김태민</a>
+    <div class="nav-links">
+      <a class="hide-sm" href="#skills">기술</a>
+      <a class="hide-sm" href="projects/">전체 프로젝트</a>
+      <a class="hide-sm" href="#labs">실습</a>
+      <a class="hide-sm" href="#education">교육</a>
+      <a class="hide-sm" href="#experience">경험</a>
+      <button class="btn" type="button" data-action="pdf">PDF 저장</button>
+    </div>
+  </div>
+</nav>
+
+<main class="page">
+
+  <!-- ===== 머리말 ===== -->
+  <header class="hero">
+    <p class="hero-eyebrow">SOLUTIONS ARCHITECT · CLOUD · DEVOPS ENGINEER</p>
+    <h1>김태민</h1>
+    <p class="hero-role">바꾸기 전에 기준을 세우고, 바꾼 뒤 숫자로 증명하는 클라우드 엔지니어</p>
+    <p class="hero-lead">
+      인프라를 만들 때 “동작한다”보다 <strong>“어떻게 확인했는가”</strong>를 먼저 묻습니다.
+      AWS 이전에서는 장애·잘못된 배포·DB 복원을 직접 일으켜 감지와 복구 시간을 쟀고,
+      거버넌스 플랫폼에서는 사람의 승인과 재검증 없이는 인프라가 바뀌지 않는 경계를 설계했습니다.
+      오랜 서비스직 고객 응대와 일본 워킹홀리데이에서 익힌 <strong>듣고, 쉽게 풀어 설명하는 습관</strong>으로
+      고객의 요구를 아키텍처로 옮기겠습니다.
+    </p>
+    <div class="hero-meta">
+      <a href="mailto:a45276835@gmail.com">a45276835@gmail.com</a>
+      <a href="https://github.com/a4527" target="_blank" rel="noopener">github.com/a4527</a>
+      <a href="https://taemin01.tistory.com/" target="_blank" rel="noopener">taemin01.tistory.com</a>
+      <span>서울 동작구</span>
+      <span>2001.05.29</span>
+    </div>
+  </header>
+
+  <!-- ===== 일하는 방식 (성과 수치 대신 접근 방식) ===== -->
+  <section class="section">
+    <h2 class="section-title">Approach<span>일하는 방식</span></h2>
+    <div class="section-body">
+      <div class="grid grid-3">
+        <div class="card">
+          <h3>기준선부터 만든다</h3>
+          <p>옮기거나 바꾸기 전에 지금 상태를 시나리오로 고정하고, 바꾼 뒤 같은 시나리오로 비교합니다.</p>
+        </div>
+        <div class="card">
+          <h3>일부러 깨뜨려 본다</h3>
+          <p>장애·잘못된 배포·수동 변경을 직접 일으켜, 알람과 롤백이 실제로 작동하는지 확인합니다.</p>
+        </div>
+        <div class="card">
+          <h3>결정을 기록한다</h3>
+          <p>대안과 비용을 비교한 이유, 한계를 ADR과 작업일지로 남겨 다시 판단할 수 있게 합니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 기술 ===== -->
+  <section class="section" id="skills">
+    <h2 class="section-title">Skills<span>기술 스택</span></h2>
+    <div class="section-body">
+      <dl class="rows">
+        <div class="row"><dt>Cloud</dt><dd>AWS — ECS Fargate, ALB, Aurora Serverless v2, ElastiCache, S3, Lambda, API Gateway, Cognito, DynamoDB, EventBridge, SQS, Bedrock, GuardDuty, SSM, IAM</dd></div>
+        <div class="row"><dt>IaC</dt><dd>Terraform (모듈 설계, S3 원격 state·잠금, drift 검사, PR plan·승인 apply), CloudFormation</dd></div>
+        <div class="row"><dt>CI/CD</dt><dd>GitHub Actions, OIDC, Trivy(이미지·IaC 스캔), environment 승인</dd></div>
+        <div class="row"><dt>Container</dt><dd>Docker, Docker Compose, nginx, Caddy</dd></div>
+        <div class="row"><dt>Observability</dt><dd>CloudWatch (지표·Logs Insights·대시보드·알람), SNS, CloudTrail, k6</dd></div>
+        <div class="row"><dt>Backend</dt><dd>Java 17, Spring Boot, Spring Security(JWT), JPA, PostgreSQL, Redis</dd></div>
+        <div class="row"><dt>OS · Network</dt><dd>Linux, WSL2, 네트워크 네임스페이스, Cloudflare(DNS·TLS)</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ===== 프로젝트 ===== -->
+  <section class="section" id="projects">
+    <h2 class="section-title">Projects<span>핵심 프로젝트</span></h2>
+    <div class="section-body">
+
+      <article class="project">
+        <div class="project-head">
+          <h3>Govlens — AWS·Terraform 거버넌스 평가와 승인형 조치 플랫폼</h3>
+          <span class="project-period">2026.08 – 2026.09 · 팀 / 2026.11 – 12 · 개인 고도화</span>
+        </div>
+        <p class="project-sub">정책·ISMS-P 기준으로 IaC와 실제 AWS 상태를 함께 평가하고, 조치 PR → 사람 승인 → apply → 재평가까지 잇는 서버리스 플랫폼</p>
+        <ul>
+          <li>API Gateway·Cognito + Lambda + SQS(DLQ)·EventBridge + DynamoDB·S3 서버리스 구조를 CloudFormation으로 배포</li>
+          <li>AI(Bedrock)는 승인된 규칙 안에서 판정·근거만 고르고, 권한·스키마·근거 검증·Coverage 계산은 코드가 결정</li>
+          <li>승인된 commit·plan hash를 재검증한 뒤 GitHub Actions(OIDC) apply를 실행하고 run 결과를 다시 대조</li>
+          <li>sandbox 라이브 E2E로 조치 PR부터 apply·자동 재평가(126/126)까지 완주, 테스트 약 2,000개 통과</li>
+          <li>Platform/Backend 담당으로 서버리스 기반·배포 스택을 맡고, 팀 기간 이후 개인 계정에 다시 구성해 라이브 검증과 관측(로그·알람·지표·추적)까지 혼자 마무리</li>
+        </ul>
+        <div class="tags">
+          <span class="tag">Lambda</span><span class="tag">SQS · EventBridge</span><span class="tag">DynamoDB</span>
+          <span class="tag">Bedrock</span><span class="tag">CloudFormation</span><span class="tag">Terraform</span><span class="tag">GitHub Actions</span>
+        </div>
+        <div class="project-links">
+          <a href="projects/#govlens">상세 보기 →</a>
+          <a href="https://github.com/a4527/GOVLENS-SERVICE" target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </article>
+
+      <article class="project">
+        <div class="project-head">
+          <h3>증강 알까기 — 실시간 웹 대전 게임 배포·운영</h3>
+          <span class="project-period">2026.10 – 진행 중 · 팀 → 개인 운영</span>
+        </div>
+        <p class="project-sub">1:1 온라인 대전 웹 게임을 월 1만 원 이하로 직접 운영 — 무료 PaaS에서 VM + Docker Compose + Cloudflare로 이전해 <a href="https://playalkkagi.com" target="_blank" rel="noopener">playalkkagi.com</a> 개통</p>
+        <ul>
+          <li>팀 기간에 기능 구현과 작업·결정 기록 관리를 주도했고, 개인 운영으로 바꾼 뒤 인프라·보안·백업을 혼자 맡음</li>
+          <li>HostHatch 서울 VM($4/월) + Caddy + Cloudflare Full(strict) TLS 구성, SSH 키 전용·root 로그인 차단·443은 Cloudflare 대역만 허용</li>
+          <li>pgBackRest로 Cloudflare R2에 WAL 1분 단위 연속 백업, 시점 복구 연습 9초 · 전체 백업 375초 → 12초 개선</li>
+          <li>VM 재부팅 후 컨테이너 자동 복구, 서버 프로세스 강제 종료 후 약 6초 만에 정상 확인 · 백업 실패 Discord 알림 시험</li>
+          <li>CSP 등 보안 헤더, WebSocket 다른 출처 거부·메시지 4 KiB 상한·사용자별 입력 빈도 제한</li>
+        </ul>
+        <div class="tags">
+          <span class="tag">Docker Compose</span><span class="tag">Cloudflare</span><span class="tag">Caddy</span>
+          <span class="tag">PostgreSQL</span><span class="tag">pgBackRest</span><span class="tag">GitHub Actions</span>
+        </div>
+        <div class="project-links">
+          <a href="projects/#alkkagi">상세 보기 →</a>
+          <a href="https://playalkkagi.com" target="_blank" rel="noopener">서비스</a>
+          <a href="https://github.com/a4527/augmented-alkkagi" target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </article>
+
+      <article class="project">
+        <div class="project-head">
+          <h3>project-harness — AI 개발 워크플로 스캐폴딩 도구</h3>
+          <span class="project-period">2026.12 · 개인</span>
+        </div>
+        <p class="project-sub">프로젝트 성격에 맞춰 필요한 문서·Git hook·스크립트만 생성하는 에이전트 스킬</p>
+        <ul>
+          <li>대형 프로젝트에서 검증한 문서·비밀값 차단 hook·CI 구성을 프리셋(small 등)으로 일반화</li>
+          <li>기존 파일은 덮어쓰지 않고, 설치/제거 스크립트로 Claude Code·Codex에서 공용 사용</li>
+        </ul>
+        <div class="tags">
+          <span class="tag">Shell</span><span class="tag">Git hooks</span><span class="tag">GitHub Actions</span>
+        </div>
+        <div class="project-links">
+          <a href="projects/#harness">상세 보기 →</a>
+          <a href="https://github.com/a4527/project-harness" target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </article>
+
+      <a class="more no-print" href="projects/">전체 프로젝트 보기 (5) →</a>
+    </div>
+  </section>
+
+  <!-- ===== 실습 ===== -->
+  <section class="section" id="labs">
+    <h2 class="section-title">Labs<span>실습</span></h2>
+    <div class="section-body">
+      <div class="timeline-item">
+        <h3>AI 채팅 플랫폼 ECS 배포 실습</h3>
+        <span class="when">진행 중</span>
+        <p>CodeCommit → CodePipeline → CodeBuild → CodeDeploy로 ECS(Fargate·EC2 ASG)에 Blue/Green 배포, 운영자 승인과 5xx 경보 자동 롤백. Public/Internal ALB, VPC 엔드포인트, ElastiCache Serverless, Bedrock 모델 allow-list</p>
+      </div>
+      <div class="timeline-item">
+        <h3>Linux 네트워크 네임스페이스 패킷 흐름</h3>
+        <span class="when"><a href="docs/netns-namespace-packet-lab.html" target="_blank" rel="noopener">정리 페이지 →</a></span>
+        <p>네임스페이스와 브리지(br0)로 가상 네트워크를 만들고 라우팅 → ARP → 브리지 포워딩 단계별 패킷 이동을 정리</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 교육 ===== -->
+  <section class="section" id="education">
+    <h2 class="section-title">Education<span>교육 · 학력</span></h2>
+    <div class="section-body">
+      <div class="timeline-item">
+        <h3>Megazone AI-Architect 과정</h3>
+        <span class="when">2026.10 – 2027.04</span>
+      </div>
+      <div class="timeline-item">
+        <h3>KOSA AWS AI/Security 부트캠프</h3>
+        <span class="when">2026.07 – 2026.09</span>
+      </div>
+      <div class="timeline-item">
+        <h3>Physical AI Vision-LLM 멀티모달 시스템 과정</h3>
+        <span class="when">2026.10 – 2026.11</span>
+        <p>NVIDIA Jetson Orin 기반 온디바이스 Vision–LLM 실습</p>
+      </div>
+      <div class="timeline-item">
+        <h3>가천대학교 소프트웨어학과</h3>
+        <span class="when">2027.02 졸업 예정</span>
+        <p>학점 3.98 / 4.5</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 자격 · 어학 ===== -->
+  <section class="section">
+    <h2 class="section-title">Certificates<span>자격 · 어학</span></h2>
+    <div class="section-body">
+      <div class="timeline-item">
+        <h3>JLPT N3</h3>
+        <span class="when">2023</span>
+      </div>
+      <div class="timeline-item">
+        <h3>운전면허 2종 보통</h3>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 기타 경험 ===== -->
+  <section class="section" id="experience">
+    <h2 class="section-title">Experience<span>기타 경험</span></h2>
+    <div class="section-body">
+      <div class="timeline-item">
+        <h3>일본 워킹홀리데이</h3>
+        <span class="when">2024.01 – 2025.01</span>
+        <p>현지 음식점 두 곳에서 일하며 일본어로 고객 응대</p>
+      </div>
+      <div class="timeline-item">
+        <h3>정보보안 동아리</h3>
+        <span class="when">2021.03 – 2021.06</span>
+      </div>
+      <div class="timeline-item">
+        <h3>밴드 동아리</h3>
+        <span class="when">2020 – 2025</span>
+      </div>
+      <div class="timeline-item">
+        <h3>아르바이트</h3>
+        <span class="when">2020 – 현재</span>
+        <dl class="rows exp-rows">
+          <div class="row"><dt>2026.03 –</dt><dd>장인솥찜 서현 · 홀서빙 및 응대</dd></div>
+          <div class="row"><dt>2025.03 – 2026.01</dt><dd>해목 논현점 · 홀서빙 및 응대</dd></div>
+          <div class="row"><dt>2024.04 – 2024.12</dt><dd>あぷちゃ 本店 (일본) · 조리 및 응대</dd></div>
+          <div class="row"><dt>2024.04 – 2024.12</dt><dd>All starDining (일본) · 설거지</dd></div>
+          <div class="row"><dt>2020.08 – 2021.08</dt><dd>버거킹 · 조리 및 응대</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <p class="print-only" style="margin-top:16px;font-size:9pt;color:#555">
+    포트폴리오 상세: https://a4527.github.io/Kimtaemin/projects/ · GitHub: https://github.com/a4527
+  </p>
+</main>
+
+<footer class="footer">
+  <span>© <span data-year></span> 김태민</span>
+  <span>Built with plain HTML · Hosted on GitHub Pages</span>
+</footer>
+
+<script src="assets/js/main.js"></script>
+</body>
+</html>

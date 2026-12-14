@@ -1,0 +1,60 @@
+/* PDF 저장(브라우저 인쇄)용 스타일: A4 한 장 흐름에 맞춘다 */
+@page { size: A4; margin: 14mm 14mm 16mm; }
+
+@media print {
+  :root { --label: 120px; }
+  body { font-size: 10pt; line-height: 1.55; color: #000; }
+  .nav, .footer, .no-print, .btn { display: none !important; }
+  .print-only { display: block; }
+
+  .page { max-width: none; padding: 0; }
+  .hero { padding-bottom: 14px; }
+  .hero h1 { font-size: 22pt; margin-top: 0; }
+  .hero-role { font-size: 12pt; }
+  .hero-lead { font-size: 10.5pt; margin-top: 10px; max-width: none; }
+  .hero-meta { margin-top: 10px; font-size: 9pt; }
+  .hero-meta a { border: 0; }
+
+  .section { padding: 14px 0; gap: 14px; }
+  .section-title { font-size: 8pt; }
+  .section-title span { font-size: 10.5pt; }
+  .section-body > * + * { margin-top: 10px; }
+
+  .card, .metric { padding: 8px 10px; border-color: #ccc; }
+  .card p { font-size: 9pt; }
+  .metric-value { font-size: 14pt; }
+  .metric-label { font-size: 8pt; }
+  .grid-4 { grid-template-columns: repeat(4, 1fr); }
+  .grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .grid { gap: 8px; }
+
+  .row { grid-template-columns: 90px 1fr; font-size: 9.5pt; }
+  .tag { font-size: 8pt; padding: 0 6px; background: none; }
+
+  .project { padding-bottom: 12px; }
+  .project + .project { padding-top: 12px; }
+  .project-head h3 { font-size: 12pt; }
+  .project ul, .project-sub { font-size: 9.5pt; }
+  .project-links a { color: #000; }
+  /* 링크는 PDF에서 주소를 함께 보여준다 */
+  .project-links a[href^="http"]::after { content: " (" attr(href) ")"; font-weight: 400; color: #555; }
+
+  .section, .project, .card, .metric, .timeline-item, .figure, .issue { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+  a { color: inherit; }
+}
+
+@media print {
+  .pj-layout { display: block; }
+  .pj-toc { display: none; }
+  .pj { padding-bottom: 0; margin-bottom: 0; border: 0; }
+  .pj + .pj { break-before: page; }      /* 프로젝트마다 새 페이지 */
+  .pj h2 { font-size: 16pt; }
+  .pj .lead { font-size: 10pt; }
+  .pj h3.sub { margin-top: 14px; font-size: 8pt; }
+  .pj ul, .table { font-size: 9pt; }
+  .table th, .table td { padding: 5px 6px; }
+  .doc-link { padding: 6px 10px; }
+  .doc-link[href]::after { content: attr(href); display: block; font-size: 8pt; color: #555; }
+  .more { display: none; }
+}

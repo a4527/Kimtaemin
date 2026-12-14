@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>프로젝트 · 김태민</title>
+  <meta name="description" content="김태민의 클라우드·DevOps 프로젝트 전체 목록과 상세">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/print.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="nav-brand" href="../">김태민</a>
+    <div class="nav-links">
+      <a href="../">이력서</a>
+      <a class="active" href="./">프로젝트</a>
+      <button class="btn" type="button" data-action="pdf">PDF 저장</button>
+    </div>
+  </div>
+</nav>
+
+<main class="page">
+  <header class="detail-hero" style="padding-top:0">
+    <h1>Projects</h1>
+    <p class="lead">클라우드 거버넌스 플랫폼, 온프레미스 → AWS 이전, 서비스 배포·운영, 개발 워크플로 자동화, 직접 쓰는 채용 대시보드까지 프로젝트 5개입니다.</p>
+  </header>
+
+  <div class="pj-layout" style="margin-top:48px">
+    <aside class="pj-toc">
+      <p class="toc-label">PROJECTS</p>
+      <a href="#govlens">Govlens</a>
+      <a href="#alkkagi">증강 알까기 배포</a>
+      <a href="#harness">project-harness</a>
+      <a href="#aws-migration">AWS 마이그레이션</a>
+      <a href="#plog">PLOG</a>
+    </aside>
+
+    <div>
+      <!-- ================= 1. Govlens ================= -->
+      <article class="pj" id="govlens">
+        <div>
+          <p class="pj-kicker">팀 · 2026.08 – 2026.09 / 개인 고도화 · 2026.11 – 2026.12</p>
+          <h2>Govlens — AWS·Terraform 거버넌스 평가와 승인형 조치 플랫폼</h2>
+        </div>
+        <p class="lead">
+          사내 정책·ISMS-P 기준으로 Terraform 코드와 실제 AWS 상태를 함께 평가하고,
+          Finding → Terraform 조치 PR → plan → 사람 승인 → GitHub Actions apply → 재평가까지 하나의 폐루프로 잇는 고객 계정 배포형 플랫폼입니다.
+          AI는 승인된 규칙 범위 안에서만 판단하고, 사람 승인 없이는 어떤 인프라도 바뀌지 않도록 설계했습니다.
+        </p>
+        <div class="tags">
+          <span class="tag">AWS Lambda</span><span class="tag">API Gateway</span><span class="tag">Cognito</span><span class="tag">SQS · EventBridge</span>
+          <span class="tag">DynamoDB</span><span class="tag">S3</span><span class="tag">Amazon Bedrock</span><span class="tag">CloudFormation</span>
+          <span class="tag">Terraform</span><span class="tag">GitHub Actions (OIDC)</span><span class="tag">React</span><span class="tag">Python</span>
+        </div>
+
+        <figure class="figure">
+          <img src="../assets/img/govlens/architecture.svg" alt="Govlens 구조: Edge·Identity, API와 비동기 워크플로, AI와 Policy Context Tool, 상태 저장소, 배포 연동과 고객 워크로드" loading="lazy">
+          <figcaption>목표 구조 · 번호 배지는 폐루프 단계(평가 → 조치 → 배포 → 재평가), ◇ 표시는 계획 중인 연결</figcaption>
+        </figure>
+
+        <h3 class="sub">설계 원칙</h3>
+        <ul>
+          <li><strong>사실은 코드가, 판단만 모델이</strong> — 권한·범위·스키마·근거 검증·Coverage 계산은 결정적 코드가 하고, 모델은 판정·점수·근거 선택만 함</li>
+          <li><strong>승인이 곧 실행은 아님</strong> — Worker가 승인된 <code>commit_sha</code>·<code>plan_hash</code>를 다시 검증한 뒤 apply를 dispatch하고, 완료 이벤트는 신호로만 받아 <code>run_id</code>로 실행 결과를 다시 대조</li>
+          <li><strong>고객 계정 접근은 두 가지뿐</strong> — 읽기 전용 Resource Tool과, 승인된 GitHub Actions apply</li>
+          <li><strong>비동기 안정성</strong> — 요청 시 Job과 Outbox를 함께 저장하고 큐 전송 실패는 1분마다 재전송, 역할별 큐에 DLQ(3회 실패)</li>
+        </ul>
+
+        <h3 class="sub">검증 결과</h3>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>항목</th><th>결과</th></tr></thead>
+            <tbody>
+              <tr><td>폐루프 라이브 E2E</td><td>sandbox에서 조치 PR → 실제 apply → 자동 재평가까지 완주, 평가 좌표 126/126 처리 · S3 공개 차단 위반 4/4 PASS로 해소</td></tr>
+              <tr><td>AI 판정 일관성</td><td>EC2·RDS·ALB Golden 27개 좌표를 승인 모델로 5회씩 반복 검증</td></tr>
+              <tr><td>점수 경계 실측</td><td>라이브 24 Case × 5회 — 코드 판정 14/14, 모델 판정 9/10 → 근거 보강 후 10/10</td></tr>
+              <tr><td>테스트</td><td>unit 1,595 · contract 248 · integration 23 · security 119 통과, gitleaks 이력 검사</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="sub">맡은 일</h3>
+        <ul>
+          <li><strong>팀 기간 · Platform/Backend</strong> — 4개 역할(Platform/Backend · Policy · AI Evaluation · Remediation/Deployment) 중 플랫폼을 맡아 API Gateway·Cognito·Lambda·SQS·DynamoDB·S3 기반과 CloudFormation 배포 스택을 구성</li>
+          <li><strong>개인 고도화</strong> — 팀 계정을 쓸 수 없게 되자 개인 AWS 계정 하나에 플랫폼·고객 환경을 다시 구성하고, 기반 스택은 유지·평가 대상 workload는 매일 삭제해 비용 관리</li>
+          <li>폐루프 라이브 E2E를 직접 완주하고, 구조화 로그·CloudWatch 알람·지표·API → Worker 추적까지 관측을 구현</li>
+          <li>개인 전환 시 브랜치·CI 규칙과 문서 구조를 다시 짜고, 결정 기록(DEC·ADR)으로 변경 이유를 남김</li>
+        </ul>
+
+        <h3 class="sub">근거 자료</h3>
+        <div class="doc-links">
+          <a class="doc-link" href="https://github.com/a4527/GOVLENS-SERVICE" target="_blank" rel="noopener">
+            <em>GitHub</em><strong>소스 저장소</strong><span>Lambda·Worker·Agent 코드, CloudFormation, CI, 테스트</span>
+          </a>
+          <a class="doc-link" href="https://github.com/a4527/GOVLENS-SERVICE/blob/main/docs/DESIGN.md" target="_blank" rel="noopener">
+            <em>GitHub</em><strong>기술 설계</strong><span>폐루프 흐름, 배포 경로, 런타임 보안</span>
+          </a>
+        </div>
+      </article>
+
+      <!-- ================= 2. 증강 알까기 ================= -->
+      <article class="pj" id="alkkagi">
+        <div>
+          <p class="pj-kicker">팀 · 2026.10 – 2026.11 / 개인 운영 · 2026.11 – 진행 중</p>
+          <h2>증강 알까기 — 실시간 웹 대전 게임 배포·운영</h2>
+        </div>
+        <p class="lead">
+          알까기에 방해요소를 더한 1:1 온라인 대전 웹 게임입니다. 팀 기간에는 기능 구현과 작업·결정 기록 관리를 주도했고,
+          개인 운영으로 바꾼 뒤에는 “동시 접속 50명·가동률 95%·계정 손실 없음·월 1만 원 이하”를 운영 기준으로 정해
+          무료 PaaS(Render + Neon)에서 직접 관리하는 VM으로 옮기고 <a href="https://playalkkagi.com" target="_blank" rel="noopener">playalkkagi.com</a>을 열었습니다.
+        </p>
+        <div class="tags">
+          <span class="tag">Docker Compose</span><span class="tag">Caddy</span><span class="tag">Cloudflare</span><span class="tag">R2</span>
+          <span class="tag">PostgreSQL</span><span class="tag">pgBackRest</span><span class="tag">systemd</span><span class="tag">GitHub Actions</span>
+        </div>
+
+        <h3 class="sub">맡은 일</h3>
+        <ul>
+          <li><strong>호스팅 결정</strong> — 무료·저가 호스팅을 운영 기준으로 다시 비교해 HostHatch 서울 VM($4/월) + 자체 PostgreSQL + R2 백업 + Cloudflare로 결정 (ADR 기록)</li>
+          <li><strong>서버 구축</strong> — VM 초기화 스크립트(배포 전용 계정, SSH 키 전용·root 로그인 차단, ufw, 스왑, 자동 보안 업데이트), Caddy 리버스 프록시, Cloudflare Full(strict) TLS·Origin CA, 443은 Cloudflare 대역만 허용</li>
+          <li><strong>앱 보안</strong> — 모든 응답에 CSP·HSTS 등 보안 헤더, WebSocket 다른 출처 거부·메시지 4 KiB 상한, 사용자별 경기 입력 빈도 제한, 세션 비밀값 무중단 교체</li>
+          <li><strong>백업·복구</strong> — pgBackRest로 R2에 WAL 1분 단위 연속 보관 + 주간 전체·일일 차등 백업을 systemd 타이머로 실행, 백업·WAL 보관 실패 시 Discord 알림</li>
+          <li><strong>CI</strong> — PR마다 검사·DB 테스트·비밀값 검사, <code>main</code> 보호, 의존성 취약점은 high 이상만 즉시·나머지는 월 1회 정기 패치</li>
+        </ul>
+
+        <h3 class="sub">운영 검증 결과</h3>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>시나리오</th><th>결과</th></tr></thead>
+            <tbody>
+              <tr><td>VM 재부팅</td><td>컨테이너 3개 자동 기동, Cloudflare 경유 <code>/health</code> 200, DB 데이터 유지</td></tr>
+              <tr><td>서버 프로세스 강제 종료</td><td><code>kill -9</code> 후 약 6초 만에 running·healthy</td></tr>
+              <tr><td>시점 복구 연습</td><td>삭제 직전 시점으로 임시 컨테이너에 복구 9초, 삭제된 계정 2개 복원 확인</td></tr>
+              <tr><td>백업 시간</td><td>작은 파일 1,290개를 하나씩 올리던 전체 백업 375초 → 파일 묶음 설정으로 12초</td></tr>
+              <tr><td>실패 알림</td><td>백업 실패·WAL 보관 실패를 일부러 일으켜 Discord 알림 수신, 복구 시 “복구됨” 알림</td></tr>
+              <tr><td>자원 사용</td><td>2인 경기 중 VM 전체 메모리 약 450 MB, 서버 CPU 대부분 0~3%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:14px;color:var(--muted)">
+          <strong style="color:var(--fg)">한계</strong> — 자동 배포·모니터링은 다음 작업, 새 VM에서 백업만으로 다시 세우는 전체 재해 복구와 부하 기준선은 아직 미검증.
+        </p>
+
+        <h3 class="sub">근거 자료</h3>
+        <div class="doc-links">
+          <a class="doc-link" href="https://playalkkagi.com" target="_blank" rel="noopener">
+            <em>운영 중</em><strong>playalkkagi.com</strong><span>실제 서비스</span>
+          </a>
+          <a class="doc-link" href="https://github.com/a4527/augmented-alkkagi" target="_blank" rel="noopener">
+            <em>GitHub</em><strong>소스 저장소</strong><span>배포 스크립트, Compose·Caddy 설정, 백업·복구 스크립트, ADR·작업일지</span>
+          </a>
+        </div>
+      </article>
+
+      <!-- ================= 3. project-harness ================= -->
+      <article class="pj" id="harness">
+        <div>
+          <p class="pj-kicker">개인 · 2026.12</p>
+          <h2>project-harness — AI 개발 워크플로 스캐폴딩</h2>
+        </div>
+        <p class="lead">
+          프로젝트 성격을 물어 필요한 문서·Git hook·스크립트만 만들어 주는 에이전트 스킬입니다.
+          큰 프로젝트에서 검증한 문서 기반 워크플로를 작은 프로젝트에도 쓸 수 있게 일반화했습니다.
+        </p>
+        <div class="tags"><span class="tag">Shell</span><span class="tag">Git hooks</span><span class="tag">GitHub Actions</span><span class="tag">Claude Code</span><span class="tag">Codex</span></div>
+        <h3 class="sub">한 일</h3>
+        <ul>
+          <li>저장소를 감지(스택·검사 명령·GitHub 여부)하고 모르는 것만 묻는 흐름 설계</li>
+          <li>프로젝트 규모별 프리셋 — 기본은 문서 2~3개로 시작하고 필요할 때 모듈 추가</li>
+          <li>비밀값 차단 hook·CI 템플릿 포함, 기존 파일은 덮어쓰지 않음</li>
+          <li>install.sh 하나로 Claude Code와 Codex가 같은 스킬을 공유</li>
+        </ul>
+        <h3 class="sub">근거 자료</h3>
+        <div class="doc-links">
+          <a class="doc-link" href="https://github.com/a4527/project-harness" target="_blank" rel="noopener">
+            <em>GitHub</em><strong>소스 저장소</strong><span>스킬 정의, 프리셋, 설치 스크립트</span>
+          </a>
+        </div>
+      </article>
+
+      <!-- ================= 4. AWS 마이그레이션 ================= -->
+      <article class="pj" id="aws-migration">
+        <div>
+          <p class="pj-kicker">개인 · 2026.07 (약 2주)</p>
+          <h2>파일 공유 서비스 온프레미스 → AWS 마이그레이션</h2>
+        </div>
+        <p class="lead">
+          Spring Boot 파일 공유 API를 Docker Compose 기준선에서 Terraform으로 구성한 AWS로 옮겼습니다.
+          옮긴 뒤 장애와 잘못된 배포를 일부러 넣어 감지·복구·롤백을 측정하고, 설계 대안을 비교해 개선 세 가지를 다시 측정했습니다.
+        </p>
+        <div class="tags">
+          <span class="tag">Terraform</span><span class="tag">ECS Fargate</span><span class="tag">Aurora Serverless v2</span>
+          <span class="tag">ElastiCache</span><span class="tag">S3</span><span class="tag">GuardDuty</span>
+          <span class="tag">GitHub Actions</span><span class="tag">CloudWatch</span>
+        </div>
+
+        <figure class="figure">
+          <img src="../assets/img/aws-migration/aws-architecture.png" alt="AWS 구성도: ALB, ECS Fargate, Aurora, ElastiCache, S3, GuardDuty 이벤트 파이프라인" loading="lazy">
+          <figcaption>us-east-1 · Terraform 모듈 13개 · 유지(dev-data) / 실습(dev) 계층 분리</figcaption>
+        </figure>
+
+        <h3 class="sub">진행 단계</h3>
+        <ol class="steps">
+          <li><strong>온프레미스 기준선</strong><span>nginx·Spring Boot·PostgreSQL·Redis·MinIO를 Compose로 띄우고 기능·장애·정합성 시나리오로 비교 기준을 만듦</span></li>
+          <li><strong>이전 설계</strong><span>리전·인증·예산($10/월)·태그 규칙 결정, Terraform을 유지/실습 계층으로 분리, 비밀값은 SSM</span></li>
+          <li><strong>배포 · 계약 비교</strong><span>같은 이미지를 Spring 프로필만 바꿔 ECS에 배포, 예상된 차이 2건 외 동일 결과 확인</span></li>
+          <li><strong>운영 검증</strong><span>task 강제 중지, S3 권한 제거, Redis 재부팅, 전체 중단, 깨진 배포, drift, DB 시점 복원, 부하·자동 확장</span></li>
+          <li><strong>설계 비교 · 개선</strong><span>ECS/EKS, Aurora/RDS, NAT, S3 경로, 업로드 방식을 비교하고 개선 3가지 전후 측정</span></li>
+        </ol>
+
+        <h3 class="sub">운영 검증 결과</h3>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>시나리오</th><th>결과</th></tr></thead>
+            <tbody>
+              <tr><td>잘못된 배포</td><td>기동 실패는 staging에서 차단, 기능 결함은 운영 smoke가 잡아 3분 13초 만에 자동 롤백</td></tr>
+              <tr><td>인프라 변경</td><td>drift 검사로 47초 탐지 → 승인 apply 복구, SG·경로 변경은 CloudTrail로 1분 내 알림</td></tr>
+              <tr><td>데이터 복구</td><td>DB 시점 복원 RPO 104초 / RTO 15.2분, S3 삭제 복구 15초</td></tr>
+              <tr><td>task 장애</td><td>사람 개입 없이 자동 복구, 중단 404초 → 92초</td></tr>
+              <tr><td>캐시 장애</td><td>Redis 재부팅 중 오류 0건 (DB 우회)</td></tr>
+              <tr><td>악성코드</td><td>EICAR 파일 2초 격리, 검사 전 409 · 감염 403으로 다운로드 차단</td></tr>
+              <tr><td>부하</td><td>목록 API 커서 페이지 적용 후 처리량 3.5배, p95 1.78초 → 0.12초</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="sub">찾아 고친 결함 (16건 중)</h3>
+        <div>
+          <div class="issue"><h4>S3 권한을 잃으면 “파일 없음(404)”으로 응답</h4><p>장애가 사용자 실수처럼 보였음. <span class="fix">저장소 접근 실패를 503으로 구분.</span></p></div>
+          <div class="issue"><h4>짧은 5xx 폭주를 알람이 놓침</h4><p>지표가 1~2분 늦게 들어와 1개 기간 평가가 비어 있었음. <span class="fix">“3분 중 1번” 평가로 변경.</span></p></div>
+          <div class="issue"><h4>Auto Scaling이 확장 뒤 46분 넘게 축소되지 않음</h4><p>JVM이 힙을 반환하지 않아 메모리 정책이 축소를 막음. <span class="fix">메모리 정책은 확장 전용으로 바꿔 3 → 1 축소 확인.</span></p></div>
+          <div class="issue"><h4>task 교체에 6분 44초</h4><p>대상 그룹 deregistration delay 300초. <span class="fix">30초로 줄여 92초로 단축.</span></p></div>
+        </div>
+
+        <h3 class="sub">설계 판단</h3>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>선택</th><th>이유</th><th>대안</th></tr></thead>
+            <tbody>
+              <tr><td>ECS Fargate</td><td>노드 관리 없이 rolling·circuit breaker·Auto Scaling, 1인 운영에 적합</td><td>EKS (클러스터만 월 $73)</td></tr>
+              <tr><td>Aurora Sv2, 0 ACU</td><td>쉬는 동안 스토리지만 과금, 짧은 실습에 가장 저렴</td><td>RDS t4g.micro</td></tr>
+              <tr><td>계층 분리</td><td>데이터는 유지, NAT·ALB·컴퓨트는 실습 때만 → 대기 월 $1 미만</td><td>단일 state</td></tr>
+              <tr><td>S3 gateway endpoint</td><td>무료로 S3 트래픽의 NAT 처리 요금 제거 (측정 확인)</td><td>interface endpoint</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:14px;color:var(--muted)">
+          <strong style="color:var(--fg)">한계</strong> — 비용 제약으로 NAT·Redis·Aurora 단일 AZ, 도메인 없이 HTTP 실습(ACM·HTTPS 코드는 준비), SLO는 실습 세션 단위 측정.
+        </p>
+
+        <h3 class="sub">근거 자료</h3>
+        <div class="doc-links">
+          <a class="doc-link" href="../docs/aws-migration.html" target="_blank" rel="noopener">
+            <em>정리 페이지</em><strong>AWS 이전 기록</strong>
+            <span>AWS 구성도, 이전 단계, 운영 검증 캡처, 설계 비교와 개선 측정</span>
+          </a>
+          <a class="doc-link" href="../docs/architecture-overview.html" target="_blank" rel="noopener">
+            <em>정리 페이지</em><strong>애플리케이션·온프레미스 구조</strong>
+            <span>Compose 구성, 패키지·계층, 요청 처리, 업로드 흐름</span>
+          </a>
+          <a class="doc-link" href="https://github.com/a4527/AWS-MIGRATION" target="_blank" rel="noopener">
+            <em>GitHub</em><strong>소스 저장소</strong>
+            <span>Terraform 모듈, CI/CD 워크플로, 장애 주입 스크립트, 작업일지</span>
+          </a>
+          <a class="doc-link" href="https://github.com/a4527/AWS-MIGRATION/blob/main/docs/DECISIONS.md" target="_blank" rel="noopener">
+            <em>GitHub</em><strong>결정 기록</strong>
+            <span>리전·비용·구성 선택의 이유와 대안</span>
+          </a>
+        </div>
+      </article>
+
+      <!-- ================= 5. PLOG ================= -->
+      <article class="pj" id="plog">
+        <div>
+          <p class="pj-kicker">개인 · 2026.10 – 운영 중</p>
+          <h2>PLOG — 채용공고 수집·분석 대시보드</h2>
+        </div>
+        <p class="lead">
+          채용공고 수집, 채용시장 분석, 지원 관리를 한곳에서 하는 대시보드입니다. 제 취업 준비에 직접 쓰면서 운영하고 있습니다.
+          GitHub → Vercel → Neon으로 배포하고, ChatGPT 예약 작업이 OAuth로 인증한 MCP 서버를 통해 원문을 확인한 공고를 모아 옵니다.
+        </p>
+        <div class="tags">
+          <span class="tag">Node.js</span><span class="tag">Vercel</span><span class="tag">Neon PostgreSQL</span>
+          <span class="tag">MCP</span><span class="tag">OAuth</span><span class="tag">Gitleaks</span>
+        </div>
+        <h3 class="sub">운영 관점에서 한 일</h3>
+        <ul>
+          <li>DB 역할을 조회·관리·자동화로 나눠 최소 권한 부여, 공개 화면은 조회 API만 쓰고 개인 기록·편집은 관리자 세션으로만 열람</li>
+          <li>운영 DB 마이그레이션은 개발 브랜치 DB에서 롤백되는 트랜잭션으로 먼저 시험한 뒤 적용</li>
+          <li>예약 수집이 중간에 끊겨도 이어서 처리하도록 작업 체크포인트를 DB에 저장하고, 결과 기록과 작업 완료를 한 트랜잭션으로 묶음</li>
+          <li>Neon 절전(cold start) 중 첫 요청이 실패하면 "데이터베이스를 깨우는 중" 안내 후 자동 재시도</li>
+          <li>Git 훅에서 Gitleaks로 커밋·푸시 전 비밀값 검사, 결정 기록(DEC)과 작업일지로 변경 이유를 남김</li>
+        </ul>
+        <h3 class="sub">근거 자료</h3>
+        <div class="doc-links">
+          <a class="doc-link" href="https://career-dashboard-five-psi.vercel.app/" target="_blank" rel="noopener">
+            <em>운영 중</em><strong>공개 대시보드</strong><span>직무·기술·요구 역량 분석 · DB 절전 상태면 첫 접속에 몇 초 걸림</span>
+          </a>
+          <a class="doc-link" href="https://github.com/a4527/PLOG" target="_blank" rel="noopener">
+            <em>GitHub</em><strong>소스 저장소</strong><span>앱, MCP 서버, DB 역할·마이그레이션, 운영 런북</span>
+          </a>
+        </div>
+      </article>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <span>© <span data-year></span> 김태민</span>
+  <a href="../">이력서로 →</a>
+</footer>
+
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

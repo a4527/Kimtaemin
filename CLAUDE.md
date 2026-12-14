@@ -1,0 +1,46 @@
+# Kimtaemin — 이력서·포트폴리오 사이트
+
+항상 한국어로 답한다.
+
+## 목적
+클라우드 엔지니어·DevOps 지원용 이력서와 포트폴리오 사이트. 이력서, 프로젝트 상세, PDF 만들기를 한 사이트에서 한다.
+
+- 저장소: https://github.com/a4527/Kimtaemin → GitHub Pages `https://a4527.github.io/Kimtaemin/` (main, `/` root)
+- 참고한 스타일: heoyeon12.github.io/resume, jeongchanmin.vercel.app, chanhoan.github.io/resume, parksehyn.github.io — 깔끔한 그리드, 미니멀
+- 빌드 없는 정적 HTML/CSS/JS. 경로는 모두 상대 경로(하위 경로 `/Kimtaemin/`에서 동작해야 함)
+
+## 구조
+| 파일 | 역할 |
+| --- | --- |
+| `index.html` | 이력서. 메인 프로젝트 3개(Govlens, 증강 알까기, harness) + "전체 프로젝트 보기" |
+| `projects/index.html` | 전체 프로젝트 5개 상세(왼쪽 고정 목차): Govlens, 증강 알까기, harness, AWS 마이그레이션, PLOG. 메인의 "상세 보기"는 `projects/#id`로 연결 |
+| `docs/*.html` | 다른 저장소의 정리 페이지 사본(이미지 base64 내장, 이미지 폴더 불필요). 원본이 바뀌면 다시 복사 |
+| `assets/css/style.css` | 화면: 섹션 = 라벨 열 + 내용 열 2열 그리드 |
+| `assets/css/print.css` | PDF(A4 인쇄). 프로젝트 페이지는 프로젝트마다 새 페이지 |
+| `assets/js/main.js` | PDF 저장 버튼(window.print), 목차 현재 위치 표시 |
+
+`docs/` 사본 원본:
+- `aws-migration.html`, `architecture-overview.html` ← `~/AWS-MIGRATION/docs/assets/`
+- `netns-namespace-packet-lab.html` ← `~/netns-namespace/` (메인 Labs 섹션에서 링크)
+- `assets/img/govlens/architecture.svg` ← `~/Govlens/service/docs/design/architecture/`
+
+## 지금까지 정한 것
+- 핵심 성과 수치 섹션은 뺐다(전부 개인 프로젝트라 애매). 대신 "일하는 방식" 카드 3개. 수치는 각 프로젝트 안에만.
+- 기술 스택 섹션은 일단 유지, 뺄지 나중에 결정.
+- 근거 자료는 GitHub 문서보다 `docs/` 정리 페이지를 우선 연결.
+- 프로젝트는 5개: PLOG(개인 2026.10–운영 중, 프로젝트 페이지에만), Govlens(팀 2026.08–09, 개인 고도화 2026.11–12), 증강 알까기(팀 2026.10–진행 중), harness(개인 2026.12), AWS 마이그레이션(개인 2026.07, 약 2주). 메인에는 Govlens·증강 알까기·harness 3개만.
+- Talkie, AI 뉴스 필터, netns 실습은 프로젝트에서 뺐다. 실습(netns, ECS = `~/ai-chat-on-aws`)은 프로젝트가 아니라 메인의 짧은 Labs 섹션에 넣는다.
+- 동아리: 정보보안 동아리는 기타 경험에 활동 한 줄과 함께, 밴드는 한 줄만.
+- 메인 첫 소개 문구는 강점 위주(기준 세우고 숫자로 검증, 안전한 변경 경계, 고객 응대에서 익힌 설명력 → SA).
+- 희망 직무: SA, Cloud Engineer, DevOps Engineer.
+- 담당 역할은 직무에 맞게 인프라·운영 쪽을 부각한다. Govlens = 팀 기간 Platform/Backend(A) + 개인 고도화, 증강 알까기 = 팀 기간 기능·기록 관리 주도 + 개인 운영 인프라 전담(playalkkagi.com). 근거는 각 저장소의 PROGRESS·worklog.
+
+## 남은 일
+- 운전면허 취득 연도(지금은 날짜 없이 표시)
+- 실제 브라우저로 화면·PDF 확인(아직 브라우저로 본 적 없음)
+- 검토: 기술 스택 유지 여부, 다크 모드·영문 버전, Actions로 resume.pdf 자동 생성
+
+## 미리보기
+```bash
+python3 -m http.server 8000   # http://localhost:8000
+```
