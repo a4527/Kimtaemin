@@ -152,39 +152,40 @@
       </article>
 
       <article class="pcard">
-        <div class="pcard-thumb term-thumb" aria-hidden="true">
-          <pre><span class="c">$</span> ./install.sh
-<span class="c">#</span> 프리셋
-small    AGENTS · TASKS
-service  + PRD · DESIGN · CI
-full     + ADR · RUNBOOK
-<span class="ok">✓</span> hooks · Gitleaks</pre>
-        </div>
+        <div class="pcard-thumb"><img src="assets/img/aws-migration/aws-architecture.png" alt="AWS 마이그레이션 구성도" loading="lazy"></div>
         <div class="pcard-body">
-          <p class="kicker">개인 프로젝트 · 2026.12</p>
-          <h3>project-harness</h3>
-          <p class="pcard-sub">AI 개발 워크플로 스캐폴딩 도구</p>
-          <p class="pcard-desc">프로젝트 성격을 물어 필요한 문서·Git hook·스크립트만 만들어 주는 에이전트 스킬입니다. Claude Code와 Codex가 함께 씁니다.</p>
-          <button class="more-btn no-print" type="button" data-open="d-harness">자세히 보기 →</button>
+          <p class="kicker">개인 프로젝트 · 2026.07 – 2026.11</p>
+          <h3>AWS 마이그레이션</h3>
+          <p class="pcard-sub">파일 공유 서비스 온프레미스 → AWS 이전과 운영 검증</p>
+          <p class="pcard-desc">Docker Compose로 돌던 Spring Boot API를 Terraform으로 구성한 ECS·Aurora·S3로 옮기고, 장애와 잘못된 배포를 일부러 넣어 감지·복구·롤백을 측정했습니다.</p>
+          <button class="more-btn no-print" type="button" data-open="d-aws">자세히 보기 →</button>
         </div>
-        <div class="detail" id="d-harness">
-          <p class="kicker">개인 프로젝트 · 2026.12</p>
-          <h3>project-harness — AI 개발 워크플로 스캐폴딩 도구</h3>
-          <p>큰 프로젝트에서 검증한 문서 기반 AI 개발 워크플로를 일반화했습니다. 작은 프로젝트에서 문서가 코드보다 커지지 않도록 기본은 문서 2~3개로 시작하고, 필요할 때 모듈을 더합니다.</p>
+        <div class="detail" id="d-aws">
+          <p class="kicker">개인 프로젝트 · 2026.07 첫 구성 · 2026.11.17 – 11.24 이전·운영 검증</p>
+          <h3>파일 공유 서비스 온프레미스 → AWS 마이그레이션</h3>
+          <p>코드가 아니라 실행 환경을 옮기는 일로 보고, API·데이터 계약은 그대로 둔 채 같은 이미지를 Spring 프로필만 바꿔 ECS에 올렸습니다. 온프레미스에서 만든 시나리오를 AWS에서 다시 돌려 결과를 비교했고, 옮긴 뒤에는 일부러 깨뜨려 보며 운영 가능한지를 수치로 확인했습니다.</p>
+          <figure class="d-figure"><a href="assets/img/aws-migration/aws-architecture.png" target="_blank" rel="noopener" title="원본 크기로 보기"><img src="assets/img/aws-migration/aws-architecture.png" alt="AWS 마이그레이션 구성도" loading="lazy"></a><figcaption>그림을 누르면 원본 크기로 열립니다</figcaption></figure>
+          <div class="stats d-stats no-print">
+            <div class="stat"><b>3분 13초</b><span>깨진 배포 자동 롤백</span></div>
+            <div class="stat"><b>104초 / 15.2분</b><span>DB 복원 RPO / RTO</span></div>
+            <div class="stat"><b>3.5배</b><span>개선 후 처리량</span></div>
+          </div>
           <ul class="points">
-            <li>저장소를 감지(스택·검사 명령·GitHub 여부)하고 모르는 것만 묻는 흐름 설계</li>
-            <li>small · service · full 프리셋, 만들 파일을 보여 주고 확인받은 뒤 생성 · 기존 파일은 덮어쓰지 않음</li>
-            <li>모든 프리셋에 git hook(main 직접 커밋·대용량·민감 파일·Gitleaks·커밋 메시지)과 검사 스크립트 포함</li>
-            <li>install.sh 하나로 Claude Code와 Codex가 같은 스킬 공유</li>
+            <li>Terraform 모듈 13개를 유지/실습 계층으로 나눠 데이터는 남기고 컴퓨트만 실습 때 띄움 · 대기 월 $1 미만, 예산 $10</li>
+            <li>GitHub Actions(OIDC)로 digest 고정 이미지를 staging → 승인 → 운영 배포, 운영 smoke가 업로드 500을 잡아 3분 13초 만에 롤백</li>
+            <li>task 중지·S3 권한 제거·Redis 재부팅·전체 중단·DB 시점 복원 등 장애 훈련, drift 47초 탐지 · CloudTrail 변경 알림</li>
+            <li>k6 부하로 결함을 찾아 고친 뒤 같은 조건으로 재측정: 처리량 59.4 → 206.9 rps, 조회 p95 1,783 → 121ms</li>
           </ul>
+          <h4 class="d-h no-print">대표 사례 — 파일이 쌓일수록 느려졌다</h4>
+          <p class="d-case no-print">부하 시험 중 ALB p95가 0.39초에서 1.96초까지 계속 올라감 → 시간대별로 보니 시험이 업로드한 파일이 쌓일수록 느려짐 → 원인은 목록 API가 사용자의 파일 전체를 한 번에 반환하는 것 → 커서 페이지와 (owner_id, id) 인덱스로 바꾸고 같은 스크립트로 다시 재니 <strong>처리량 3.5배, 11,477건이 쌓여도 p95 0.09초</strong>.</p>
           <div class="d-actions no-print">
-            <a class="dbtn" href="https://github.com/a4527/project-harness" target="_blank" rel="noopener">GitHub 저장소 ↗</a>
-            <a class="dbtn ghost" href="projects/#harness">상세 기록 →</a>
+            <a class="dbtn" href="https://github.com/a4527/AWS-MIGRATION" target="_blank" rel="noopener">GitHub 저장소 ↗</a>
+            <a class="dbtn ghost" href="projects/#aws-migration">상세 기록 →</a>
           </div>
         </div>
       </article>
 
-      <a class="all-link no-print" href="projects/">AWS 마이그레이션 · PLOG 포함 전체 프로젝트 기록 (5) →</a>
+      <a class="all-link no-print" href="projects/">project-harness · PLOG 포함 전체 프로젝트 기록 (5) →</a>
     </section>
 
     <!-- 기술 -->

@@ -25,7 +25,7 @@
 <main class="page">
   <header class="detail-hero" style="padding-top:0">
     <h1>Projects</h1>
-    <p class="lead">클라우드 거버넌스 플랫폼, 온프레미스 → AWS 이전, 문서 기반 AI 협업 개발, 개발 워크플로 자동화, 직접 쓰는 채용 대시보드까지 프로젝트 5개입니다.</p>
+    <p class="lead">클라우드 거버넌스 플랫폼, 문서 기반 AI 협업 개발, 온프레미스 → AWS 이전, 개발 워크플로 자동화, 직접 쓰는 채용 대시보드까지 프로젝트 5개입니다.</p>
   </header>
 
   <div class="pj-layout" style="margin-top:48px">
@@ -33,8 +33,8 @@
       <p class="toc-label">PROJECTS</p>
       <a href="#govlens">Govlens</a>
       <a href="#alkkagi">증강 알까기</a>
-      <a href="#harness">project-harness</a>
       <a href="#aws-migration">AWS 마이그레이션</a>
+      <a href="#harness">project-harness</a>
       <a href="#plog">PLOG</a>
     </aside>
 
@@ -602,7 +602,212 @@
         </div>
       </article>
 
-      <!-- ================= 3. project-harness ================= -->
+
+
+      <!-- ================= 3. AWS 마이그레이션 ================= -->
+      <article class="pj" id="aws-migration">
+        <header class="pj-head">
+            <p class="pj-kicker">개인 · 2026.07 첫 구성 / 2026.11.17 – 11.24 이전·운영 검증</p>
+            <h2>파일 공유 서비스 온프레미스 → AWS 마이그레이션</h2>
+          <p class="lead">
+            Spring Boot 파일 공유 API를 Docker Compose 기준선에서 Terraform으로 구성한 AWS로 옮겼습니다. <strong>코드가 아니라 실행 환경을 옮기는 일</strong>이라
+            API·데이터 계약은 그대로 두고, 옮긴 뒤에는 장애와 잘못된 배포를 일부러 넣어 감지·복구·롤백을 수치로 확인했습니다. 모든 수치는 작업일지의 실측입니다.
+          </p>
+          <div class="tags">
+            <span class="tag">Terraform</span><span class="tag">ECS Fargate</span><span class="tag">ALB</span><span class="tag">Aurora Serverless v2</span>
+            <span class="tag">ElastiCache</span><span class="tag">S3</span><span class="tag">GuardDuty · EventBridge · SQS</span>
+            <span class="tag">GitHub Actions (OIDC)</span><span class="tag">CloudWatch · CloudTrail</span><span class="tag">Trivy · k6</span>
+          </div>
+        </header>
+
+        <div class="stats">
+          <div class="stat"><b>3분 13초</b><span>기능이 깨진 배포를 감지해 자동 롤백</span></div>
+          <div class="stat"><b>47초</b><span>인프라 수동 변경(drift) 탐지</span></div>
+          <div class="stat"><b>104초 / 15.2분</b><span>DB 복원 RPO / RTO (목표 5분 / 60분)</span></div>
+          <div class="stat"><b>404 → 92초</b><span>task 강제 중지 후 중단 시간</span></div>
+          <div class="stat"><b>3.5배</b><span>목록 커서 페이지 후 처리량 (59.4 → 206.9 rps)</span></div>
+          <div class="stat"><b>16건</b><span>검증하면서 찾아 고친 결함</span></div>
+        </div>
+
+        <figure class="figure">
+          <img src="../assets/img/aws-migration/aws-architecture.png" alt="AWS 구성도: ALB, ECS Fargate, Aurora, ElastiCache, S3, GuardDuty 이벤트 파이프라인" loading="lazy">
+          <figcaption>us-east-1 · Terraform 모듈 13개 · 유지(dev-data) / 실습(dev) 계층 분리</figcaption>
+        </figure>
+
+        <h3 class="sub">문제와 제약</h3>
+        <p>목표는 사내 파일 공유 서비스(인증, 업로드·다운로드·삭제, 메타데이터, 캐시)를 온프레미스와 AWS에서 같은 기능 기준으로 비교할 수 있게 운영하는 것이었습니다. 저장소·DB·캐시·배포 방식이 바뀌어도 API 계약은 그대로여야 합니다.</p>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>실제 제약</th><th>설계에 준 영향</th></tr></thead>
+            <tbody>
+              <tr><td>공유 AWS 계정, 정리 정책이 태그 없는 리소스·장기 키를 지움</td><td>모든 리소스에 Owner 태그 강제, 사람은 <code>aws login</code> 단기 자격 증명, CI는 OIDC</td></tr>
+              <tr><td>월 예산 $10</td><td>유지/실습 계층 분리, Aurora 0 ACU 자동 일시정지, NAT 1개, 실습마다 destroy</td></tr>
+              <tr><td>1인 운영, 하루 몇 시간 실습</td><td>사람의 승인은 운영 배포·인프라 적용에만, 나머지는 자동 판정</td></tr>
+              <tr><td>실제 운영 트래픽 없음</td><td>SLO는 실습 세션 단위로 정의, 장기 가용성 실적으로 주장하지 않음</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="sub">진행 단계</h3>
+        <ol class="steps">
+          <li><strong>온프레미스 기준선 (11-17)</strong><span>nginx·Spring Boot·PostgreSQL·Redis·MinIO를 Compose로 띄우고 기능·장애·정합성 시나리오로 비교 기준을 만듦</span></li>
+          <li><strong>이전 준비 (11-18 ~ 20)</strong><span>리전·인증·예산·태그 결정, Terraform 유지/실습 계층 분리, 원격 state, 비밀값 SSM. 시험 데이터뿐이라 데이터는 옮기지 않기로 결정</span></li>
+          <li><strong>배포 · 계약 비교 (11-20)</strong><span>같은 이미지를 Spring 프로필만 바꿔 ECS에 배포, 같은 시나리오를 AWS에서 돌려 예상된 차이 2건 외 동일 결과 확인</span></li>
+          <li><strong>운영 검증 (11-20 ~ 24)</strong><span>장애 주입·복구·알람·백업 복원·배포 통제·drift·변경 감시·부하</span></li>
+          <li><strong>비교 · 개선 (11-24)</strong><span>설계 대안 5가지를 정가로 비교하고, 개선 3가지를 같은 조건으로 전후 측정</span></li>
+        </ol>
+
+        <h3 class="sub">온프레미스 → AWS 대응</h3>
+        <p>애플리케이션 코드는 그대로 두고 실행 환경과 외부 의존성만 바꿨습니다. 포트·어댑터 구조라 같은 이미지가 Spring 프로필(<code>postgres</code> · <code>redis</code> · <code>s3</code>)만 바꿔 양쪽에서 돕니다.</p>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>역할</th><th>온프레미스</th><th>AWS</th><th>바뀐 점</th></tr></thead>
+            <tbody>
+              <tr><td>진입점</td><td>nginx</td><td>ALB (2 AZ)</td><td>헤더 규칙으로 staging 분기</td></tr>
+              <tr><td>앱</td><td>컨테이너 1개</td><td>ECS Fargate 운영 1~4 + staging 1</td><td>rolling 배포·circuit breaker·Auto Scaling</td></tr>
+              <tr><td>DB</td><td>PostgreSQL 16</td><td>Aurora PostgreSQL 16 Serverless v2</td><td>스키마 그대로, 0 ACU 일시정지</td></tr>
+              <tr><td>캐시</td><td>Redis 7</td><td>ElastiCache Redis (TLS)</td><td>같은 키 계약</td></tr>
+              <tr><td>파일</td><td>MinIO</td><td>S3 (버전 관리)</td><td>같은 S3 API, gateway endpoint로 NAT 우회</td></tr>
+              <tr><td>악성코드 검사</td><td>없음</td><td>GuardDuty → EventBridge → SQS → 앱</td><td>검사 전 다운로드 409, 감염 403</td></tr>
+              <tr><td>비밀값</td><td><code>.env</code></td><td>SSM SecureString → ECS secrets</td><td>state·환경변수에 평문 없음</td></tr>
+              <tr><td>배포</td><td>compose up</td><td>GitHub Actions(OIDC) → ECR → staging → 승인 → 운영</td><td>자동 판정·롤백</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="sub">CI/CD와 배포 통제</h3>
+        <p>digest를 고정한 이미지 하나를 staging에서 확인한 뒤 사람이 승인해야 운영으로 갑니다. 배포 후에도 smoke와 5xx를 다시 보고, 실패하면 직전 revision으로 돌아갑니다.</p>
+        <ol class="flow">
+          <li><span>PR<small>test · build · Trivy</small></span></li>
+          <li><span>main 병합<small>OIDC · ECR push · digest 고정</small></span></li>
+          <li><span>staging<small>DB 깨우기 · 배포 · smoke 8단계</small></span></li>
+          <li class="human"><span>승인<small>required reviewer</small></span></li>
+          <li><span>production<small>배포 · smoke · 5xx 확인</small></span></li>
+          <li><span>실패 시 롤백<small>직전 revision + 알림</small></span></li>
+        </ol>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>배포 훈련</th><th>결과</th></tr></thead>
+            <tbody>
+              <tr><td>drill A · 기동 실패 이미지</td><td>staging에서 circuit breaker가 약 7.4분 만에 자동 롤백, 운영 승격 없음. 처음엔 롤백이 알림 없이 끝나 배포 실패 이벤트 → SNS를 추가</td></tr>
+              <tr><td>drill B · health는 정상인데 업로드가 깨진 이미지</td><td>운영 smoke가 업로드 500을 감지해 3분 13초 만에 직전 revision으로 롤백</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="fig-grid">
+          <figure class="figure">
+            <a href="../assets/img/aws-migration/c22-actions-pipeline.png" target="_blank" rel="noopener"><img src="../assets/img/aws-migration/c22-actions-pipeline.png" alt="GitHub Actions 배포 파이프라인: test, image, publish, staging, 승인, production" loading="lazy"></a>
+            <figcaption>test → image → publish → staging → 승인 → production</figcaption>
+          </figure>
+          <figure class="figure">
+            <a href="../assets/img/aws-migration/c23-drill-b-rollback.png" target="_blank" rel="noopener"><img src="../assets/img/aws-migration/c23-drill-b-rollback.png" alt="drill B: production smoke 실패 후 직전 revision 롤백 성공" loading="lazy"></a>
+            <figcaption>drill B — production smoke 실패 → 직전 revision 롤백</figcaption>
+          </figure>
+        </div>
+
+        <h3 class="sub">IaC와 drift</h3>
+        <p>Terraform state를 둘로 나눠 데이터는 남기고 비싼 컴퓨트만 실습할 때 띄웁니다. 실습 계층은 약 6분이면 다시 뜨고, 쉬는 동안 비용은 월 $1 미만입니다.</p>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>계층</th><th>리소스</th><th>수명</th></tr></thead>
+            <tbody>
+              <tr><td>유지 dev-data</td><td>VPC·subnet, S3, Aurora, SSM, ECR, OIDC role, 알람 SNS, CloudTrail, 예산</td><td>계속 유지</td></tr>
+              <tr><td>실습 dev</td><td>NAT, ALB, ECS·Auto Scaling, ElastiCache, Lambda, GuardDuty 검사, SQS, 대시보드·알람</td><td>실습마다 apply → destroy</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul>
+          <li><strong>권한 분리</strong> — PR은 읽기 전용 role로 plan만, main은 저장한 plan을 승인 뒤 apply. apply role은 자기 자신을 고칠 수 없음</li>
+          <li><strong>비밀값</strong> — ephemeral 비밀번호 + write-only 인자로 tfvars·plan·state에 평문 없음</li>
+          <li><strong>drift 시험</strong> — 알람 임계값을 CLI로 60 → 95로 바꾸자 매일 도는 drift 검사가 47초 만에 실패하며 변경 1건을 보였고, 같은 run의 승인 apply로 복구</li>
+          <li><strong>drift가 못 보는 곳</strong> — 다른 계층이 따로 붙인 SG 규칙·경로 변경은 CloudTrail로 API 호출을 감시해 1분 안에 이메일</li>
+        </ul>
+        <figure class="figure">
+          <a href="../assets/img/aws-migration/c24-terraform-drift.png" target="_blank" rel="noopener"><img src="../assets/img/aws-migration/c24-terraform-drift.png" alt="Terraform drift 검사 실패와 변경 1건, 같은 run의 승인 apply" loading="lazy"></a>
+          <figcaption>drift (dev) 실패와 변경 1건 → 같은 run의 승인 apply</figcaption>
+        </figure>
+
+        <h3 class="sub">장애 주입 훈련</h3>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>훈련</th><th>사용자 영향</th><th>감지 · 복구</th></tr></thead>
+            <tbody>
+              <tr><td>운영 task 강제 중지</td><td>502/503</td><td><code>alb-elb-5xx</code> 약 3분, 사람 개입 없이 자동 복구. 중단 404초 → delay 조정 후 92초</td></tr>
+              <tr><td>task role에서 S3 권한 제거</td><td>업로드 500 6건</td><td>요청 ID로 추적 → 결함 2건 수정</td></tr>
+              <tr><td>Redis 재부팅 (약 2분)</td><td>없음 (p95 0.43 → 0.65초)</td><td>DB로 우회, 자동</td></tr>
+              <tr><td>전체 중단 (desired 0, 4분)</td><td>503/502</td><td>처음엔 알람 미발화 → 빈 지표를 0으로 채워 수정</td></tr>
+              <tr><td>Lambda 실패 주입</td><td>없음 (태그만 누락)</td><td>약 1분 40초에 알람</td></tr>
+              <tr><td>DB 시점 복원</td><td>—</td><td>RPO 104초 / RTO 15.2분, 행·객체·크기·해시 일치</td></tr>
+              <tr><td>S3 삭제 복구</td><td>—</td><td>버전 관리로 15초, 같은 해시</td></tr>
+              <tr><td>악성코드(EICAR) 업로드</td><td>—</td><td>2~4초 안에 격리, 다운로드 403</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="sub">부하와 개선 측정</h3>
+        <p>AWS 안의 k6 task로 40 VU(단건 조회 70%·목록 20%·100KB 업로드 10%)를 걸었습니다. 기준선에서 문제를 찾고, 개선 세 가지(목록 커서 페이지, S3 gateway endpoint, deregistration delay 30초)를 적용한 뒤 같은 스크립트·같은 조건(task 최대 1개)으로 다시 쟀습니다.</p>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>지표</th><th>변경 전</th><th>변경 후</th></tr></thead>
+            <tbody>
+              <tr><td>처리량</td><td>59.4 rps</td><td>206.9 rps</td></tr>
+              <tr><td>조회 p50 / p95 / p99</td><td>207 / 1,783 / 2,913ms</td><td>11 / 121 / 199ms</td></tr>
+              <tr><td>업로드 p95</td><td>1,694ms</td><td>394ms</td></tr>
+              <tr><td>ALB p95 추이</td><td>0.39 → 1.96초 (파일이 쌓일수록 증가)</td><td>0.28 → 0.09초 (11,477건이 쌓여도 증가 없음)</td></tr>
+              <tr><td>S3 210MB 중 NAT 처리</td><td>—</td><td>0.6MB</td></tr>
+              <tr><td>task 중지 중단</td><td>404초</td><td>92초</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figure class="figure">
+          <a href="../assets/img/aws-migration/c27-dashboard-after.png" target="_blank" rel="noopener"><img src="../assets/img/aws-migration/c27-dashboard-after.png" alt="개선 후 부하 대시보드: 분당 요청 1.8만 건에도 응답 시간 p95가 낮게 유지" loading="lazy"></a>
+          <figcaption>개선 후 부하 — 분당 요청 1.8만 건에도 응답 시간 p95가 낮게 유지</figcaption>
+        </figure>
+        <p style="font-size:14px;color:var(--muted)">세 변경을 함께 적용해 처리량 증가에서 endpoint 몫은 분리하지 않았습니다. Auto Scaling(1~4)만 켰을 때는 처리량 +23%, 오류 0이었습니다.</p>
+
+        <h3 class="sub">찾아 고친 결함 (16건 중)</h3>
+        <div>
+          <div class="issue"><h4>S3 권한을 잃으면 “파일 없음(404)”으로 응답</h4><p>장애가 사용자 실수처럼 보였음. <span class="fix">저장소 접근 실패를 503으로 구분.</span></p></div>
+          <div class="issue"><h4>짧은 5xx 폭주를 알람이 놓침</h4><p>지표가 1~2분 늦게 들어와 1개 기간 평가가 비어 있었음. <span class="fix">“3분 중 1번” 평가로 변경.</span></p></div>
+          <div class="issue"><h4>Auto Scaling이 확장 뒤 46분 넘게 축소되지 않음</h4><p>CPU가 1%여도 JVM이 힙을 반환하지 않아 메모리 정책이 축소를 막음. <span class="fix">메모리 정책은 확장 전용으로 바꿔 3 → 1 축소 확인.</span></p></div>
+          <div class="issue"><h4>목록 API가 파일 전체를 반환</h4><p>시험 중 파일이 쌓일수록 p95가 0.39 → 1.96초로 늘어남. <span class="fix">커서 페이지 + (owner_id, id) 인덱스로 처리량 3.5배.</span></p></div>
+          <div class="issue"><h4>task 교체에 6분 44초</h4><p>대상 그룹 deregistration delay 300초가 끝날 때까지 새 task가 뜨지 않음. <span class="fix">30초로 줄여 92초로 단축.</span></p></div>
+        </div>
+        <p class="note">작업 방식 사고도 있었습니다. 로컬 apply 뒤 커밋을 늦게 push해 CI가 코드 기준으로 규칙 2개를 지웠고, 이후 "CI가 apply하는 계층은 병합 → CI apply 순서"를 지켰습니다.</p>
+
+        <h3 class="sub">설계 판단과 비용</h3>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>선택</th><th>이유</th><th>대안</th></tr></thead>
+            <tbody>
+              <tr><td>ECS Fargate</td><td>노드 관리 없이 rolling·circuit breaker·Auto Scaling, 1인 운영에 적합</td><td>EKS (클러스터만 월 $73 추가)</td></tr>
+              <tr><td>Aurora Sv2, 0 ACU</td><td>쉬는 동안 스토리지만 과금, 짧은 실습에 가장 저렴</td><td>RDS t4g.micro 상시 약 $14/월</td></tr>
+              <tr><td>계층 분리</td><td>데이터는 유지, NAT·ALB·컴퓨트는 실습 때만 → 대기 월 $1 미만, 실습 시간당 약 $0.2~0.3</td><td>단일 state</td></tr>
+              <tr><td>NAT 1개</td><td>AZ별 NAT는 고정비 두 배. 한 AZ 장애 시 아웃바운드가 끊기는 위험 감수</td><td>AZ별 NAT</td></tr>
+              <tr><td>S3 gateway endpoint</td><td>무료로 S3 트래픽의 NAT 처리 요금 제거 (측정 확인)</td><td>interface endpoint 4개 월 약 $58</td></tr>
+              <tr><td>업로드 ECS 중계 유지</td><td>presigned URL은 API 계약·멱등성·검사 흐름 재설계가 필요하고 10MiB 한도에서 절감액이 작음</td><td>presigned URL</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:14px;color:var(--muted)">
+          상시 운영으로 환산하면 지금 구성 약 $158/월, 가용성 강화 구성(AZ별 NAT·Redis 복제본·Aurora reader) 약 $268/월(정가 추정, 실제 청구 아님).<br>
+          <strong style="color:var(--fg)">한계</strong> — 비용 제약으로 NAT·Redis·Aurora 단일 AZ, 도메인 없이 HTTP 실습(ACM·HTTPS 코드는 준비), SLO는 실습 세션 단위 측정, 다중 인스턴스 캐시 경합은 미실행.
+        </p>
+
+        <h3 class="sub">근거 자료</h3>
+        <div class="doc-links">
+          <a class="doc-link" href="https://github.com/a4527/AWS-MIGRATION" target="_blank" rel="noopener">
+            <em>GitHub</em><strong>소스 저장소</strong>
+            <span>Terraform 모듈, CI/CD 워크플로, 장애 주입 스크립트, 작업일지</span>
+          </a>
+          <a class="doc-link" href="https://github.com/a4527/AWS-MIGRATION/blob/main/docs/DECISIONS.md" target="_blank" rel="noopener">
+            <em>GitHub</em><strong>결정 기록</strong>
+            <span>리전·비용·구성 선택의 이유와 대안</span>
+          </a>
+        </div>
+      </article>
+
+      <!-- ================= 4. project-harness ================= -->
       <article class="pj" id="harness">
         <header class="pj-head">
             <p class="pj-kicker">개인 · 2026.12</p>
@@ -624,89 +829,6 @@
         <div class="doc-links">
           <a class="doc-link" href="https://github.com/a4527/project-harness" target="_blank" rel="noopener">
             <em>GitHub</em><strong>소스 저장소</strong><span>스킬 정의, 프리셋, 설치 스크립트</span>
-          </a>
-        </div>
-      </article>
-
-      <!-- ================= 4. AWS 마이그레이션 ================= -->
-      <article class="pj" id="aws-migration">
-        <header class="pj-head">
-            <p class="pj-kicker">개인 · 2026.07 (약 2주)</p>
-            <h2>파일 공유 서비스 온프레미스 → AWS 마이그레이션</h2>
-          <p class="lead">
-            Spring Boot 파일 공유 API를 Docker Compose 기준선에서 Terraform으로 구성한 AWS로 옮겼습니다.
-            옮긴 뒤 장애와 잘못된 배포를 일부러 넣어 감지·복구·롤백을 측정하고, 설계 대안을 비교해 개선 세 가지를 다시 측정했습니다.
-          </p>
-          <div class="tags">
-            <span class="tag">Terraform</span><span class="tag">ECS Fargate</span><span class="tag">Aurora Serverless v2</span>
-            <span class="tag">ElastiCache</span><span class="tag">S3</span><span class="tag">GuardDuty</span>
-            <span class="tag">GitHub Actions</span><span class="tag">CloudWatch</span>
-          </div>
-        </header>
-
-        <figure class="figure">
-          <img src="../assets/img/aws-migration/aws-architecture.png" alt="AWS 구성도: ALB, ECS Fargate, Aurora, ElastiCache, S3, GuardDuty 이벤트 파이프라인" loading="lazy">
-          <figcaption>us-east-1 · Terraform 모듈 13개 · 유지(dev-data) / 실습(dev) 계층 분리</figcaption>
-        </figure>
-
-        <h3 class="sub">진행 단계</h3>
-        <ol class="steps">
-          <li><strong>온프레미스 기준선</strong><span>nginx·Spring Boot·PostgreSQL·Redis·MinIO를 Compose로 띄우고 기능·장애·정합성 시나리오로 비교 기준을 만듦</span></li>
-          <li><strong>이전 설계</strong><span>리전·인증·예산($10/월)·태그 규칙 결정, Terraform을 유지/실습 계층으로 분리, 비밀값은 SSM</span></li>
-          <li><strong>배포 · 계약 비교</strong><span>같은 이미지를 Spring 프로필만 바꿔 ECS에 배포, 예상된 차이 2건 외 동일 결과 확인</span></li>
-          <li><strong>운영 검증</strong><span>task 강제 중지, S3 권한 제거, Redis 재부팅, 전체 중단, 깨진 배포, drift, DB 시점 복원, 부하·자동 확장</span></li>
-          <li><strong>설계 비교 · 개선</strong><span>ECS/EKS, Aurora/RDS, NAT, S3 경로, 업로드 방식을 비교하고 개선 3가지 전후 측정</span></li>
-        </ol>
-
-        <h3 class="sub">운영 검증 결과</h3>
-        <div class="table-wrap">
-          <table class="table">
-            <thead><tr><th>시나리오</th><th>결과</th></tr></thead>
-            <tbody>
-              <tr><td>잘못된 배포</td><td>기동 실패는 staging에서 차단, 기능 결함은 운영 smoke가 잡아 3분 13초 만에 자동 롤백</td></tr>
-              <tr><td>인프라 변경</td><td>drift 검사로 47초 탐지 → 승인 apply 복구, SG·경로 변경은 CloudTrail로 1분 내 알림</td></tr>
-              <tr><td>데이터 복구</td><td>DB 시점 복원 RPO 104초 / RTO 15.2분, S3 삭제 복구 15초</td></tr>
-              <tr><td>task 장애</td><td>사람 개입 없이 자동 복구, 중단 404초 → 92초</td></tr>
-              <tr><td>캐시 장애</td><td>Redis 재부팅 중 오류 0건 (DB 우회)</td></tr>
-              <tr><td>악성코드</td><td>EICAR 파일 2초 격리, 검사 전 409 · 감염 403으로 다운로드 차단</td></tr>
-              <tr><td>부하</td><td>목록 API 커서 페이지 적용 후 처리량 3.5배, p95 1.78초 → 0.12초</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <h3 class="sub">찾아 고친 결함 (16건 중)</h3>
-        <div>
-          <div class="issue"><h4>S3 권한을 잃으면 “파일 없음(404)”으로 응답</h4><p>장애가 사용자 실수처럼 보였음. <span class="fix">저장소 접근 실패를 503으로 구분.</span></p></div>
-          <div class="issue"><h4>짧은 5xx 폭주를 알람이 놓침</h4><p>지표가 1~2분 늦게 들어와 1개 기간 평가가 비어 있었음. <span class="fix">“3분 중 1번” 평가로 변경.</span></p></div>
-          <div class="issue"><h4>Auto Scaling이 확장 뒤 46분 넘게 축소되지 않음</h4><p>JVM이 힙을 반환하지 않아 메모리 정책이 축소를 막음. <span class="fix">메모리 정책은 확장 전용으로 바꿔 3 → 1 축소 확인.</span></p></div>
-          <div class="issue"><h4>task 교체에 6분 44초</h4><p>대상 그룹 deregistration delay 300초. <span class="fix">30초로 줄여 92초로 단축.</span></p></div>
-        </div>
-
-        <h3 class="sub">설계 판단</h3>
-        <div class="table-wrap">
-          <table class="table">
-            <thead><tr><th>선택</th><th>이유</th><th>대안</th></tr></thead>
-            <tbody>
-              <tr><td>ECS Fargate</td><td>노드 관리 없이 rolling·circuit breaker·Auto Scaling, 1인 운영에 적합</td><td>EKS (클러스터만 월 $73)</td></tr>
-              <tr><td>Aurora Sv2, 0 ACU</td><td>쉬는 동안 스토리지만 과금, 짧은 실습에 가장 저렴</td><td>RDS t4g.micro</td></tr>
-              <tr><td>계층 분리</td><td>데이터는 유지, NAT·ALB·컴퓨트는 실습 때만 → 대기 월 $1 미만</td><td>단일 state</td></tr>
-              <tr><td>S3 gateway endpoint</td><td>무료로 S3 트래픽의 NAT 처리 요금 제거 (측정 확인)</td><td>interface endpoint</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p style="font-size:14px;color:var(--muted)">
-          <strong style="color:var(--fg)">한계</strong> — 비용 제약으로 NAT·Redis·Aurora 단일 AZ, 도메인 없이 HTTP 실습(ACM·HTTPS 코드는 준비), SLO는 실습 세션 단위 측정.
-        </p>
-
-        <h3 class="sub">근거 자료</h3>
-        <div class="doc-links">
-          <a class="doc-link" href="https://github.com/a4527/AWS-MIGRATION" target="_blank" rel="noopener">
-            <em>GitHub</em><strong>소스 저장소</strong>
-            <span>Terraform 모듈, CI/CD 워크플로, 장애 주입 스크립트, 작업일지</span>
-          </a>
-          <a class="doc-link" href="https://github.com/a4527/AWS-MIGRATION/blob/main/docs/DECISIONS.md" target="_blank" rel="noopener">
-            <em>GitHub</em><strong>결정 기록</strong>
-            <span>리전·비용·구성 선택의 이유와 대안</span>
           </a>
         </div>
       </article>
