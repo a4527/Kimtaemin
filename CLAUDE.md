@@ -13,23 +13,22 @@
 ## 구조
 | 파일 | 역할 |
 | --- | --- |
-| `index.html` | 이력서. 1단: 머리말(이름·한 줄 소개·Contact·Channel·사진) → Info(희망 직무·학력·교육·어학·자격) → 저는 이렇게 일합니다(3개) → 프로젝트 카드 3개 → 기술(5개 분야 칩) → 이런 일도 해 보았습니다(경험). 카드의 "자세히 보기"는 카드 안 `.detail`을 모달로 띄움(PDF에서는 `.detail`의 요점 목록을 바로 인쇄) |
+| `index.html` | 이력서. 위쪽 고정 헤더(이력서·프로젝트·PDF 저장, 프로젝트 페이지와 같음) + 1단: 머리말(이름·한 줄 소개·Contact·Channel·사진) → Info(희망 직무·학력·교육·어학·자격) → 저는 이렇게 일합니다(3개) → 프로젝트 카드 3개 → 기술(5개 분야 칩) → 이런 일도 해 보았습니다(경험). 카드의 "자세히 보기"는 카드 안 `.detail`을 모달로 띄움(PDF에서는 `.detail`의 요점 목록을 바로 인쇄) |
 | `projects/index.html` | 전체 프로젝트 5개 상세(왼쪽 고정 목차): Govlens, 증강 알까기, harness, AWS 마이그레이션, PLOG. 메인의 "상세 보기"는 `projects/#id`로 연결 |
-| `docs/*.html` | 다른 저장소의 정리 페이지 사본(이미지 base64 내장, 이미지 폴더 불필요). 원본이 바뀌면 다시 복사 |
 | `assets/css/style.css` | 화면: 섹션 = 라벨 열 + 내용 열 2열 그리드 |
 | `assets/css/print.css` | PDF(A4 인쇄). 프로젝트 페이지는 프로젝트마다 새 페이지 |
 | `assets/js/main.js` | PDF 저장 버튼(window.print), 목차 현재 위치 표시, 프로젝트 상세 모달 |
 
-`docs/` 사본 원본:
-- `aws-migration.html`, `architecture-overview.html` ← `~/AWS-MIGRATION/docs/assets/`
-- `netns-namespace-packet-lab.html` ← `~/netns-namespace/` (지금은 메인에서 링크하지 않음)
-- `assets/img/govlens/architecture.svg` ← `~/Govlens/service/docs/design/architecture/`
+이미지 원본: `assets/img/govlens/architecture.svg` ← `~/Govlens/service/docs/design/architecture/`
+
+원문 정리 페이지(Govlens 19장, AWS 이전 기록 등)는 사이트에 두지 않는다(2026-12-14). 비공개 저장소 `a4527/portfolio-archive`에 모아 두고 사이트에서는 링크하지 않는다. 원본: `~/Govlens/service/docs/assets/govlens.html`, `~/AWS-MIGRATION/docs/assets/`, `~/netns-namespace/`.
 
 ## 지금까지 정한 것
 - 핵심 성과 수치 섹션은 뺐다(전부 개인 프로젝트라 애매). 대신 "일하는 방식" 카드 3개. 수치는 각 프로젝트 안에만.
 - 기술은 핵심만: Cloud(AWS) · IaC(Terraform, CloudFormation) · CI/CD(GitHub Actions) · Observability(CloudWatch) · Container(Docker). 표 대신 칩(PDF에서는 쉼표 글).
-- 근거 자료는 GitHub 문서보다 `docs/` 정리 페이지를 우선 연결.
-- 프로젝트는 5개: PLOG(개인 2026.10–운영 중, 프로젝트 페이지에만), Govlens(팀 2026.08–09, 개인 고도화 2026.11–12), 증강 알까기(팀 2026.10–진행 중), harness(개인 2026.12), AWS 마이그레이션(개인 2026.07, 약 2주). 메인에는 Govlens·증강 알까기·harness 3개만.
+- 근거 자료는 GitHub 저장소·문서 링크만. 원문 정리 페이지는 공개하지 않는다(예전 `docs/` 사본은 커밋 기록에만 남아 있음).
+- 프로젝트 내용은 3단계: 메인 카드(10초) → "자세히 보기" 모달(1분 요약) → 프로젝트 페이지(자세한 글). 모달과 프로젝트 페이지 내용이 겹치지 않게 한다.
+- 프로젝트는 5개: PLOG(개인 2026.10–운영 중, 프로젝트 페이지에만), Govlens(팀 2026.08–11, 개인 고도화 2026.11–12), 증강 알까기(팀 2026.10–진행 중), harness(개인 2026.12), AWS 마이그레이션(개인 2026.07, 약 2주). 메인에는 Govlens·증강 알까기·harness 3개만.
 - Talkie, AI 뉴스 필터, netns 실습은 프로젝트에서 뺐다. 메인의 실습(Labs) 섹션도 뺐다(2026-12-14).
 - 동아리: 정보보안 동아리는 뺐고, 밴드는 한 줄만. 교육에서 Physical AI Vision-LLM 과정은 뺐다.
 - 한 줄 소개: "흐름을 그릴 수 있을 때까지 이해하고, 장애가 나도 빠르게 복구되는 인프라를 만듭니다." + 일하는 방식 3개(흐름으로 이해한다 / 일부러 깨뜨려 본다 / 결정을 기록한다). 긴 소개 문단은 없앴다.
