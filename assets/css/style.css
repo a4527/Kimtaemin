@@ -172,6 +172,32 @@ figure { margin: 0; }
 .stat b { display: block; font-size: 20px; font-weight: 800; letter-spacing: -.02em; color: var(--accent); line-height: 1.3; }
 .stat span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; line-height: 1.45; }
 
+/* 바뀐 것: 전후 카드 */
+.ba { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.ba-item { border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 18px 16px; }
+.pj .ba-label { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.pj .ba-change { margin-top: 10px; }
+.ba-change s { display: block; font-size: 13.5px; color: var(--faint); }
+.ba-change b { display: block; font-size: 26px; font-weight: 800; letter-spacing: -.02em; color: var(--accent-2); line-height: 1.25; margin-top: 2px; }
+.ba-change b::before { content: "→ "; font-size: 18px; font-weight: 600; color: var(--faint); }
+.pj .ba-note { font-size: 13px; color: var(--muted); margin-top: 8px; line-height: 1.55; }
+
+/* 내가 한 일: 굵은 행동 + 결과 */
+.did { padding-left: 18px; }
+.did li + li { margin-top: 8px; }
+.did .res { color: var(--accent-2); font-weight: 600; white-space: nowrap; }
+
+/* 자세한 기록: 접는 영역 */
+.more { border: 1px solid var(--line); border-radius: var(--radius); margin-top: 40px !important; }
+.more summary { cursor: pointer; padding: 16px 20px; font-size: 15px; font-weight: 700; list-style: none; }
+.more summary::-webkit-details-marker { display: none; }
+.more summary::before { content: "+"; display: inline-block; width: 18px; color: var(--accent-2); }
+.more[open] summary::before { content: "−"; }
+.more summary span { display: block; font-size: 12.5px; font-weight: 400; color: var(--faint); margin: 4px 0 0 18px; }
+.more-body { padding: 4px 20px 22px; border-top: 1px solid var(--line); }
+.more-body > * + * { margin-top: 14px; }
+.more-h { font-size: 15px; font-weight: 800; margin-top: 28px !important; }
+
 /* 그림 두 장 나란히 */
 .fig-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .fig-grid .figure img { aspect-ratio: 4 / 3; object-fit: cover; object-position: top left; }
@@ -195,6 +221,7 @@ figure { margin: 0; }
 .case dt { font-weight: 700; color: var(--faint); font-size: 13px; padding-top: 1px; }
 .case dd { margin: 0; }
 .case .figure { margin-top: 14px; }
+.case .figure img { max-height: 320px; object-fit: cover; object-position: top left; }
 
 @media (max-width: 760px) {
   .pj-layout { grid-template-columns: 1fr; }
@@ -202,6 +229,7 @@ figure { margin: 0; }
   .pj-toc .toc-label, .toc-sub, .toc-sub.open { display: none; }
   .pj-toc > a { border-left: 0; padding: 2px 0; }
   .pj-head { padding: 22px 20px; }
+  .ba { grid-template-columns: 1fr; }
   .doc-links, .fig-grid { grid-template-columns: 1fr; }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .case dl div { grid-template-columns: 1fr; gap: 0; }

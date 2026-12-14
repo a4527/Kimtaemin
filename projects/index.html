@@ -55,8 +55,93 @@
             <span class="tag">Terraform</span><span class="tag">GitHub Actions (OIDC)</span><span class="tag">CloudWatch · X-Ray</span><span class="tag">Python</span>
           </div>
         </header>
+        <h3 class="sub">바뀐 것</h3>
+        <div class="ba">
+          <div class="ba-item">
+            <p class="ba-label">API 응답 p50</p>
+            <p class="ba-change"><s>3.6–4.4초</s><b>0.03–0.41초</b></p>
+            <p class="ba-note">X-Ray로 찾은 요청마다 boto3 client 31개를 만드는 코드를 실행 환경당 한 번으로</p>
+          </div>
+          <div class="ba-item">
+            <p class="ba-label">AI 평가 정확도</p>
+            <p class="ba-change"><s>0.41</s><b>0.94</b></p>
+            <p class="ba-note">Bedrock 45개 모델 비교 뒤 역할별로 다시 측정해 선정. 위반을 통과로 본 경우 0건</p>
+          </div>
+          <div class="ba-item">
+            <p class="ba-label">고객 준비도 점수</p>
+            <p class="ba-change"><s>56.76</s><b>78.38</b></p>
+            <p class="ba-note">AI 조치 PR → 사람 승인 → apply → 자동 재평가 폐루프를 실제 계정에서 완주</p>
+          </div>
+        </div>
+        <p class="note">그 밖에 자동 테스트 2,135개, 알람 16개, 검증하면서 기록한 결함 21건(18건 수정), 같은 Case의 Bedrock 호출 48 → 20.</p>
 
-        <h3 class="sub">맡은 일</h3>
+        <h3 class="sub">내가 한 일</h3>
+        <ul class="did">
+          <li><strong>팀 기간 · 플랫폼 기반</strong> — 4개 역할 중 Platform/Backend를 맡아 API Gateway·Cognito·Lambda·SQS·DynamoDB·S3와 CloudFormation 배포 스택 구성 <span class="res">→ 다른 역할의 Worker가 올라갈 기반</span></li>
+          <li><strong>빈 계정에서 다시 세우는 bootstrap</strong> — 팀 계정을 쓸 수 없게 되자(2026-11-23) 스크립트 하나로 개인 계정에 플랫폼·고객 환경을 재구성 <span class="res">→ 1인 전환 후 PR 50개 병합</span></li>
+          <li><strong>폐루프 라이브 검증</strong> — sandbox에서 평가 → AI 조치 PR → 승인 2회 → apply → 자동 재평가를 직접 완주 <span class="res">→ 평가 좌표 126/126</span></li>
+          <li><strong>승인한 것만 적용되는 배포</strong> — 저장된 plan만 apply, plan_hash·state lineage를 다시 대조, 신뢰를 만드는 스택은 사람이 배포 <span class="res">→ 고객 apply 5/5 모두 승인 후</span></li>
+          <li><strong>관측을 켜고 데이터로 문제 찾기</strong> — 구조화 로그·EMF 지표·X-Ray·알람 16개·대시보드, 2주치 데이터를 대시보드 → Logs Insights → X-Ray 순서로 분석 <span class="res">→ 결함 21건 기록, 18건 수정</span></li>
+        </ul>
+
+        <h3 class="sub">대표 사례</h3>
+        <div class="case">
+          <h4>모든 API 요청이 3~4초 걸렸다 <span class="case-result">p50 0.03–0.41초로</span></h4>
+          <dl>
+            <div><dt>발견</dt><dd>대시보드에서 API 응답 시간 최대 12.35초. 콘솔에서 목록 하나 여는 데도 느림</dd></div>
+            <div><dt>추적</dt><dd>Logs Insights로 route별 p50을 세니 441건 모든 route가 3.6–4.4초 → 특정 기능이 아닌 공통 경로 문제. X-Ray에서 3.27초 요청의 DynamoDB 호출은 끝의 0.6초뿐, 앞 2.6초는 하위 구간이 없는 빈 시간</dd></div>
+            <div><dt>원인</dt><dd>요청마다 처리기를 새로 만들며 boto3 client 31개·resource 16개를 생성. 128MB Lambda는 CPU가 약 1/14이라 약 3초가 됨</dd></div>
+            <div><dt>결과</dt><dd>실행 환경마다 한 번 만들어 재사용(PR #64), 같은 쿼리로 다시 재니 p50 0.03–0.41초. 새 실행 환경의 첫 요청은 여전히 7–8초로 남은 과제</dd></div>
+          </dl>
+          <figure class="figure">
+            <a href="../assets/img/govlens/api-trace-before.png" target="_blank" rel="noopener"><img src="../assets/img/govlens/api-trace-before.png" alt="X-Ray 트레이스: 3.27초 요청에서 DynamoDB 호출은 끝부분에 몰려 있고 앞부분은 빈 시간" loading="lazy"></a>
+            <figcaption>수정 전 X-Ray — DynamoDB 호출은 끝에 몰려 있고 앞 2.6초는 빈 시간</figcaption>
+          </figure>
+        </div>
+        <div class="case">
+          <h4>알람은 울렸는데 아무도 받지 못했다 <span class="case-result">교훈</span></h4>
+          <dl>
+            <div><dt>발견</dt><dd>Worker 실패 때 알람은 ALARM으로 바뀌었는데 메일을 받은 적이 없음</dd></div>
+            <div><dt>추적</dt><dd>SNS 주제의 구독이 0개. CloudFormation에는 이메일 구독이 "생성 완료"로 남아 있음</dd></div>
+            <div><dt>원인</dt><dd>이메일 구독은 받은 사람이 확인 링크를 눌러야 활성화되고, 48시간 안에 확인하지 않으면 AWS가 지움. CloudFormation은 이를 모름</dd></div>
+            <div><dt>배운 것</dt><dd>"알람을 만들었다"와 "사람이 받는다"는 다르다. 알람 시험은 "보냈다"가 아니라 "받았다"까지 확인해야 함</dd></div>
+          </dl>
+        </div>
+
+        <h3 class="sub">구조와 판단</h3>
+        <figure class="figure">
+          <img src="../assets/img/govlens/architecture.svg" alt="Govlens 구조: Edge·Identity, API와 비동기 워크플로, AI와 Policy Context Tool, 상태 저장소, 배포 연동과 고객 워크로드" loading="lazy">
+          <figcaption>플랫폼 전체가 고객 AWS 계정에 설치됩니다. 상시 서버 없이 요청과 큐 메시지가 올 때만 Lambda가 돕니다. 번호 배지는 폐루프 단계</figcaption>
+        </figure>
+        <p>위반 조치는 아래 순서로만 적용됩니다. 색칠한 칸이 사람이 하는 일이고, 사람이 승인한 plan과 실제로 적용하는 plan이 같은지 기계가 다시 확인합니다.</p>
+        <p class="flow-label">고객 workload 파이프라인 · AI 조치 적용</p>
+        <ol class="flow">
+          <li><span>AI 조치 PR<small>GitHub App 토큰</small></span></li>
+          <li class="human"><span>PR 병합<small>사람 리뷰</small></span></li>
+          <li><span>terraform plan<small>plan 저장 + plan_hash</small></span></li>
+          <li class="human"><span>승인 ③<small>Govlens</small></span></li>
+          <li class="human"><span>승인 ④<small>고객 Environment</small></span></li>
+          <li><span>terraform apply<small>hash·lineage 재검증</small></span></li>
+          <li><span>자동 재평가<small>완료 Event → run 대조</small></span></li>
+        </ol>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>영역</th><th>선택</th><th>이유</th><th>버린 대안</th></tr></thead>
+            <tbody>
+              <tr><td>워크플로 실행</td><td>Lambda + SQS 재개형 Worker</td><td>재시도·DLQ 내장, 단계가 짧고 직선적</td><td>Step Functions(상태 이중 관리), 상시 컨테이너(고정비)</td></tr>
+              <tr><td>저장</td><td>DynamoDB + S3</td><td>요청 단위 과금, 바뀌지 않는 근거</td><td>RDS(상시 비용)</td></tr>
+              <tr><td>정책 지식</td><td>승인된 Rule을 문맥에 직접</td><td>근거를 원문 위치까지 추적해야 함. Rule 125개 ≈ 3.1만 자라 문맥에 들어감</td><td>RAG·Vector DB(검색 누락을 검증하기 어려움)</td></tr>
+              <tr><td>IaC</td><td>플랫폼 CloudFormation, 고객 Terraform</td><td>플랫폼은 AWS 네이티브로 설치, 고객 도구는 강요하지 않음</td><td>전부 Terraform</td></tr>
+              <tr><td>CI/CD</td><td>GitHub Actions + OIDC + Environment 승인</td><td>장기 키 없음, 승인 기록이 PR과 같은 곳에 남음</td><td>CodePipeline, ArgoCD(쿠버네티스용)</td></tr>
+              <tr><td>모델</td><td>역할별 모델, 측정으로 선정</td><td>평가·대화·조치·추출의 요구가 다름</td><td>단일 모델</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <details class="more">
+          <summary>자세한 기록 펼치기 <span>맡은 일 상세 · 문제와 제약 · AWS 구성 · 결정을 바꾼 기록 · 폐루프 실행 · CI/CD · 관측 · 장애 주입 · 보안 · AI 판정 · 비용 · 검증 결과</span></summary>
+          <div class="more-body">
+        <h4 class="more-h">맡은 일 상세</h4>
         <ul>
           <li><strong>팀 기간 · Platform/Backend</strong> — 4개 역할(Platform/Backend · Policy · AI Evaluation · Remediation/Deployment) 중 플랫폼을 맡아 API Gateway·Cognito·Lambda·SQS·DynamoDB·S3 기반과 CloudFormation 배포 스택을 구성</li>
           <li><strong>1인 전환 (2026-11-23)</strong> — 팀 계정을 쓸 수 없게 되자 빈 계정에서 스크립트 하나로 다시 세우는 bootstrap을 만들어 개인 계정에 플랫폼·고객 환경을 재구성하고, 브랜치·CI 규칙과 문서 구조를 다시 짬</li>
@@ -65,7 +150,7 @@
           <li><strong>기록</strong> — 결정 기록 ADR 31 · DEC 9, 작업 목록에서 "코드·테스트 완료"와 "실제 환경 확인"을 다른 상태로 관리</li>
         </ul>
 
-        <h3 class="sub">문제와 제약</h3>
+        <h4 class="more-h">문제와 제약</h4>
         <p>
           보안 정책은 문서(사내 규정·ISMS-P)로, 인프라는 Terraform 코드로, 실제 상태는 AWS에 있습니다. 셋이 어긋나도 보통 사람이 눈으로 대조하고,
           AWS Config·Security Hub는 실제 상태만 볼 뿐 사내 정책 문장과 IaC 수정까지 잇지 않습니다. Govlens는 세 관점을 같은 리소스 × Rule 단위로 평가하고,
@@ -84,11 +169,8 @@
           </table>
         </div>
 
-        <h3 class="sub">구조</h3>
-        <figure class="figure">
-          <img src="../assets/img/govlens/architecture.svg" alt="Govlens 구조: Edge·Identity, API와 비동기 워크플로, AI와 Policy Context Tool, 상태 저장소, 배포 연동과 고객 워크로드" loading="lazy">
-          <figcaption>플랫폼 전체가 고객 AWS 계정에 설치됩니다. 상시 서버 없이 요청과 큐 메시지가 올 때만 Lambda가 돕니다. 번호 배지는 폐루프 단계</figcaption>
-        </figure>
+        <h4 class="more-h">구조</h4>
+        
         <div class="table-wrap">
           <table class="table">
             <thead><tr><th>역할</th><th>AWS 구성</th><th>이유</th></tr></thead>
@@ -103,22 +185,7 @@
           </table>
         </div>
 
-        <h3 class="sub">기술 선택과 버린 대안</h3>
-        <div class="table-wrap">
-          <table class="table">
-            <thead><tr><th>영역</th><th>선택</th><th>이유</th><th>버린 대안</th></tr></thead>
-            <tbody>
-              <tr><td>워크플로 실행</td><td>Lambda + SQS 재개형 Worker</td><td>재시도·DLQ 내장, 단계가 짧고 직선적</td><td>Step Functions(상태 이중 관리), 상시 컨테이너(고정비)</td></tr>
-              <tr><td>저장</td><td>DynamoDB + S3</td><td>요청 단위 과금, 바뀌지 않는 근거</td><td>RDS(상시 비용)</td></tr>
-              <tr><td>정책 지식</td><td>승인된 Rule을 문맥에 직접</td><td>근거를 원문 위치까지 추적해야 함. Rule 125개 ≈ 3.1만 자라 문맥에 들어감</td><td>RAG·Vector DB(검색 누락을 검증하기 어려움)</td></tr>
-              <tr><td>IaC</td><td>플랫폼 CloudFormation, 고객 Terraform</td><td>플랫폼은 AWS 네이티브로 설치, 고객 도구는 강요하지 않음</td><td>전부 Terraform</td></tr>
-              <tr><td>CI/CD</td><td>GitHub Actions + OIDC + Environment 승인</td><td>장기 키 없음, 승인 기록이 PR과 같은 곳에 남음</td><td>CodePipeline, ArgoCD(쿠버네티스용)</td></tr>
-              <tr><td>모델</td><td>역할별 모델, 측정으로 선정</td><td>평가·대화·조치·추출의 요구가 다름</td><td>단일 모델</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <h3 class="sub">결정을 바꾼 기록</h3>
+        <h4 class="more-h">결정을 바꾼 기록</h4>
         <p>결정을 뒤집을 때도 기존 ADR을 고쳐 쓰지 않고, 후속 결정으로 대체 관계를 남겼습니다.</p>
         <div>
           <div class="issue">
@@ -138,7 +205,7 @@
           </div>
         </div>
 
-        <h3 class="sub">폐루프 실제 실행</h3>
+        <h4 class="more-h">폐루프 실제 실행</h4>
         <p>2026-11-30 ~ 12-01, 의도적으로 위반을 넣은 고객 저장소로 sandbox 계정에서 전체 흐름을 실제로 돌렸습니다.</p>
         <ol class="steps">
           <li><strong>위반 기준선</strong><span>고객 Terraform에 S3 공개 차단 네 플래그를 <code>false</code>로 둔 의도된 위반</span></li>
@@ -159,7 +226,7 @@
           </figure>
         </div>
 
-        <h3 class="sub">CI/CD와 배포 통제</h3>
+        <h4 class="more-h">CI/CD와 배포 통제</h4>
         <p>
           파이프라인은 둘입니다. 둘 다 <strong>자동으로 시작하되, AWS를 바꾸는 순간에는 사람이 승인하고, 승인한 것과 실제로 적용하는 것이 같은지 기계가 다시 확인한다</strong>는 원칙을 따릅니다.
           색칠한 칸이 사람이 하는 일입니다.
@@ -174,16 +241,7 @@
           <li class="human"><span>승인 ②<small>어디에 배포할지</small></span></li>
           <li><span>CloudFormation<small>OIDC sub·ZIP 해시 재검증</small></span></li>
         </ol>
-        <p class="flow-label">고객 workload 파이프라인 · AI 조치 적용</p>
-        <ol class="flow">
-          <li><span>AI 조치 PR<small>GitHub App 토큰</small></span></li>
-          <li class="human"><span>PR 병합<small>사람 리뷰</small></span></li>
-          <li><span>terraform plan<small>plan 저장 + plan_hash</small></span></li>
-          <li class="human"><span>승인 ③<small>Govlens</small></span></li>
-          <li class="human"><span>승인 ④<small>고객 Environment</small></span></li>
-          <li><span>terraform apply<small>hash·lineage 재검증</small></span></li>
-          <li><span>자동 재평가<small>완료 Event → run 대조</small></span></li>
-        </ol>
+        <p class="flow-label">고객 workload 파이프라인은 위 "구조와 판단"의 흐름과 같습니다.</p>
         <div class="table-wrap">
           <table class="table">
             <thead><tr><th>장치</th><th>막는 것</th></tr></thead>
@@ -215,7 +273,7 @@
           <figcaption>main 병합 → 자동 배포 — 산출물 준비 → 두 Environment 승인 → 배포 성공</figcaption>
         </figure>
 
-        <h3 class="sub">관측과 장애 분석</h3>
+        <h4 class="more-h">관측과 장애 분석</h4>
         <p>플랫폼에는 "작업 하나를 <code>job_id</code>로 끝까지 따라갈 수 있는가"와 "멈추거나 실패한 작업을 사람이 알게 되는가"에 필요한 것만 켰습니다.</p>
         <div class="table-wrap">
           <table class="table">
@@ -231,29 +289,9 @@
         </div>
         <p>대시보드를 만든 뒤 2주치 데이터를 <strong>대시보드 → Logs Insights → X-Ray → 설정·코드</strong> 순서로 훑어 아래 문제를 찾았습니다.</p>
 
-        <div class="case">
-          <h4>모든 API 요청이 3~4초 걸렸다 <span class="case-result">p50 0.03–0.41초로</span></h4>
-          <dl>
-            <div><dt>발견</dt><dd>대시보드에서 API 응답 시간 최대 12.35초. 콘솔에서 목록 하나 여는 데도 느림</dd></div>
-            <div><dt>추적</dt><dd>Logs Insights로 route별 p50을 세니 441건 모든 route가 3.6–4.4초 → 특정 기능이 아닌 공통 경로 문제. X-Ray에서 3.27초 요청의 DynamoDB 호출은 끝의 0.6초뿐, 앞 2.6초는 하위 구간이 없는 빈 시간</dd></div>
-            <div><dt>원인</dt><dd>요청마다 처리기를 새로 만들며 boto3 client 31개·resource 16개를 생성. 128MB Lambda는 CPU가 약 1/14이라 약 3초가 됨</dd></div>
-            <div><dt>결과</dt><dd>실행 환경마다 한 번 만들어 재사용(PR #64), 같은 쿼리로 다시 재니 p50 0.03–0.41초. 새 실행 환경의 첫 요청은 여전히 7–8초로 남은 과제</dd></div>
-          </dl>
-          <figure class="figure">
-            <a href="../assets/img/govlens/api-trace-before.png" target="_blank" rel="noopener"><img src="../assets/img/govlens/api-trace-before.png" alt="X-Ray 트레이스: 3.27초 요청에서 DynamoDB 호출은 끝부분에 몰려 있고 앞부분은 빈 시간" loading="lazy"></a>
-            <figcaption>수정 전 X-Ray — DynamoDB 호출은 끝에 몰려 있고 앞 2.6초는 빈 시간</figcaption>
-          </figure>
-        </div>
 
-        <div class="case">
-          <h4>알람은 울렸는데 아무도 받지 못했다 <span class="case-result">교훈</span></h4>
-          <dl>
-            <div><dt>발견</dt><dd>Worker 실패 때 알람은 ALARM으로 바뀌었는데 메일을 받은 적이 없음</dd></div>
-            <div><dt>추적</dt><dd>SNS 주제의 구독이 0개. CloudFormation에는 이메일 구독이 "생성 완료"로 남아 있음</dd></div>
-            <div><dt>원인</dt><dd>이메일 구독은 받은 사람이 확인 링크를 눌러야 활성화되고, 48시간 안에 확인하지 않으면 AWS가 지움. CloudFormation은 이를 모름</dd></div>
-            <div><dt>배운 것</dt><dd>"알람을 만들었다"와 "사람이 받는다"는 다르다. 알람 시험은 "보냈다"가 아니라 "받았다"까지 확인해야 함</dd></div>
-          </dl>
-        </div>
+
+
 
         <div class="case">
           <h4>승인이 5분을 넘기자 배포가 깨지고, 재시도는 앞선 plan을 집었다 <span class="case-result">개선 설계</span></h4>
@@ -276,7 +314,7 @@
         </div>
         <p class="note">이 밖에도 검증하면서 찾은 결함 21건을 증상·원인·조치로 기록했습니다(18건 수정, 3건은 개선 설계까지).</p>
 
-        <h3 class="sub">신뢰성과 장애 주입</h3>
+        <h4 class="more-h">신뢰성과 장애 주입</h4>
         <ul>
           <li><strong>배달 횟수로 실패 확정</strong> — 1·2번째 실패는 재시도, 3번째는 FAILED로 기록, 기록조차 못 하면 DLQ. "진행 중"으로 영원히 남는 작업이 없음. DLQ 소비 Lambda(DLQ가 비어 알람이 의미를 잃음), 알람 → Lambda(작업 번호를 모름)와 비교해 선택</li>
           <li><strong>Outbox</strong> — Job과 전송 의도를 함께 저장하고 Sweeper가 1분마다 재전송</li>
@@ -297,7 +335,7 @@
         </div>
         <p class="note">발견 — 리소스 하나를 못 읽어도 평가 전체가 멈췄습니다. 좌표별 실패를 따로 남기는 원칙이 재료 수집 단계에는 적용되지 않았다는 것을 이 실험으로 알았습니다.</p>
 
-        <h3 class="sub">보안 경계</h3>
+        <h4 class="more-h">보안 경계</h4>
         <div class="table-wrap">
           <table class="table">
             <thead><tr><th>위협</th><th>통제</th></tr></thead>
@@ -312,7 +350,7 @@
         </div>
         <p class="note">보안 테스트 134개가 이 경계(템플릿 Role 권한, 투영 필드, 배포 workflow 단계 순서 등)를 고정합니다.</p>
 
-        <h3 class="sub">AI 판정 경계</h3>
+        <h4 class="more-h">AI 판정 경계</h4>
         <p>핵심 질문은 "생성형 AI를 보안 판정에 어디까지 믿을 수 있는가"였습니다. 답은 AI가 판단할 일을 최소로 줄이고, 그 출력을 코드가 검증하는 것입니다.</p>
         <ul>
           <li><strong>사실 · 해석 · 모름</strong> — 값으로 확정되는 것(공개 차단 플래그, SG의 0.0.0.0/0 등)은 코드가, 문장 해석은 코드가 보류한 좌표만 AI가, 근거가 없으면 "미판정"(PASS가 아님)</li>
@@ -321,7 +359,7 @@
           <li><strong>틀려도 안전한 쪽으로</strong> — 모든 측정에서 위반을 통과로 본 경우 0건. AI 오류는 "판정 보류" 방향으로만 나도록 경계를 설계</li>
         </ul>
 
-        <h3 class="sub">비용</h3>
+        <h4 class="more-h">비용</h4>
         <ul>
           <li><strong>상시 컴퓨트 없음</strong> — Lambda·HTTP API·SQS·DynamoDB on-demand라 쉬는 동안 고정비가 거의 0</li>
           <li><strong>평가 대상은 시연 때만</strong> — 저장된 삭제 plan으로 지우고 같은 코드로 복원. state lineage가 이어져(serial 5 → 6) 지웠다 만들어도 Terraform 기록이 끊기지 않음</li>
@@ -329,7 +367,7 @@
           <li><strong>호출 줄이기</strong> — 비싼 모델은 호출 수가 가장 적은 조치에만, 코드 판정을 우선해 같은 Case의 Bedrock 호출 48 → 20</li>
         </ul>
 
-        <h3 class="sub">검증 결과와 한계</h3>
+        <h4 class="more-h">검증 결과</h4>
         <div class="table-wrap">
           <table class="table">
             <thead><tr><th>항목</th><th>결과</th></tr></thead>
@@ -342,12 +380,16 @@
             </tbody>
           </table>
         </div>
+        
+
+          </div>
+        </details>
+
+        <h3 class="sub">한계와 근거</h3>
         <p class="note">
-          <strong>한계</strong> — 단일 계정·단일 리전. 평가 대상은 S3·EC2·RDS·ALB와 계정 단위 통제 7개이고, EC2·RDS·ALB는 비용 때문에 합성 데이터로만 검증했습니다.
+          단일 계정·단일 리전. 평가 대상은 S3·EC2·RDS·ALB와 계정 단위 통제 7개이고, EC2·RDS·ALB는 비용 때문에 합성 데이터로만 검증했습니다.
           정책 문서는 조각을 차례로 처리해 약 150KB가 한계이고, 알람 임계값은 실제 트래픽 없이 정한 추정값입니다.
         </p>
-
-        <h3 class="sub">근거 자료</h3>
         <div class="doc-links">
           <a class="doc-link" href="https://github.com/a4527/GOVLENS-SERVICE" target="_blank" rel="noopener">
             <em>GitHub</em><strong>소스 저장소</strong><span>Lambda·Worker·Agent 코드, CloudFormation, CI, 테스트</span>
@@ -360,36 +402,94 @@
 
       <!-- ================= 2. 증강 알까기 ================= -->
       <article class="pj" id="alkkagi">
-        <header class="pj-head">
-          <p class="pj-kicker">팀 · 2026.10.27 – 11.05 (10일) / 개인 · 2026.11.25 – 진행 중</p>
-          <h2>증강 알까기 — 문서 기반 AI 협업 개발</h2>
-          <p class="lead">
-            알까기에 방해요소 18종을 더한 3D 1:1 웹 대전 게임입니다. 개발자 2명이 각자 Claude Code·Codex와 함께 10일 동안 기획부터 온라인 대전까지 만들었습니다.
-            AI가 맥락을 잃거나 미정 사항을 혼자 확정하지 않도록 <strong>구현 전에 문서 체계와 작업 규칙부터</strong> 만들고,
-            결정 → 작업 → 검증 → 리뷰 → 병합을 ID 하나로 이었습니다.
-          </p>
-          <div class="tags">
-            <span class="tag">AGENTS.md</span><span class="tag">PRD · ADR · DECISIONS</span><span class="tag">TypeScript</span><span class="tag">React · Three.js</span>
-            <span class="tag">Node.js · Socket.IO</span><span class="tag">PostgreSQL</span><span class="tag">Vitest · ESLint</span><span class="tag">GitHub Actions</span>
+        
+        <h3 class="sub">바뀐 것</h3>
+        <div class="ba">
+          <div class="ba-item">
+            <p class="ba-label">새 세션의 맥락</p>
+            <p class="ba-change"><s>매번 다시 설명</s><b>AGENTS.md</b></p>
+            <p class="ba-note">Claude Code·Codex가 같은 한 곳에서 시작. 작업 목적별로 읽을 문서와 쓸 곳을 표로 고정</p>
           </div>
-        </header>
-
-        <div class="stats">
-          <div class="stat"><b>4일 + 6일</b><span>문서·설계 4일, 구현 6일</span></div>
-          <div class="stat"><b>90</b><span>결정 기록(DEC), 사용자 메시지 원문을 근거로</span></div>
-          <div class="stat"><b>38 / 72</b><span>상대 개발자가 리뷰한 PR</span></div>
-          <div class="stat"><b>423</b><span>자동 테스트 (38개 파일)</span></div>
-          <div class="stat"><b>258</b><span>커밋 (두 개발자 합계)</span></div>
-          <div class="stat"><b>3</b><span>대전 모드 (로컬 2인 · AI · 온라인)</span></div>
+          <div class="ba-item">
+            <p class="ba-label">결정의 행방</p>
+            <p class="ba-change"><s>대화 속에 흩어짐</s><b>DEC 90건</b></p>
+            <p class="ba-note">결정 → 설계 → 작업 → 검증 → PR을 ID로 연결, 대체 관계로 낡은 결정 차단</p>
+          </div>
+          <div class="ba-item">
+            <p class="ba-label">AI 계획 최악 멈춤</p>
+            <p class="ba-change"><s>1,063ms</s><b>13.5ms</b></p>
+            <p class="ba-note">리뷰가 평균 대신 최악 조건을 재게 했고, 계획을 4ms 조각으로 나눠 틱에 양보</p>
+          </div>
         </div>
-        <p class="note">수치는 팀 기간 기준(2026-11-05, 커밋 87dfdcd). 커밋·PR·리뷰 수는 git 이력과 GitHub API로 집계했습니다.</p>
+        <p class="note">문서·설계 4일, 구현 6일로 대전 모드 3개(로컬 2인 · AI · 온라인). 교차 리뷰 PR 38/72, 리뷰 코멘트 81, 자동 테스트 423개. 수치는 팀 기간 기준(2026-11-05, 커밋 87dfdcd)입니다.</p>
 
-        <figure class="figure">
+        <h3 class="sub">내가 한 일</h3>
+        <ul class="did">
+          <li><strong>하네스 설계</strong> — AGENTS.md 작업 목적 표, AI 규칙 5개(승인된 범위만 · 미정은 미정으로 · 결과를 지어내지 않는다 · 남의 변경을 덮지 않는다 · 비밀값은 어디에도), 문서마다 답하는 질문 하나 <span class="res">→ 두 AI 도구가 같은 규칙으로 시작</span></li>
+          <li><strong>문서 4일, 구현 6일</strong> — PRD·설계·수용 기준을 먼저 확정하고 구현 작업 13건을 등록한 뒤 구현 시작 <span class="res">→ 10일 안에 대전 모드 3개</span></li>
+          <li><strong>겹치지 않는 작업 분배</strong> — 게임 줄(본인)과 서버·계정 줄로 나누고 만나는 타입은 shared Zod 스키마에 먼저 고정, 8단계 흐름으로 상대 리뷰 뒤에만 완료 <span class="res">→ 교차 리뷰 PR 38/72</span></li>
+          <li><strong>게임 줄 구현</strong> — game-core·game-runtime·로컬 2인·AI 대전·온라인 클라이언트, ESLint로 엔진의 화면·네트워크 import 차단 <span class="res">→ 같은 엔진이 실행 경로 셋에서 동작</span></li>
+          <li><strong>개인 전환 후 빈틈 메우기</strong> — 회고에서 찾은 구멍을 CI·main 보호·운영 기준·DB 백업으로 <span class="res">→ playalkkagi.com 운영 시작</span></li>
+        </ul>
+
+        <h3 class="sub">대표 사례</h3>
+        <p>PR 리뷰와 worklog에서 AI의 산출물이 사람에 의해 바뀐 순간입니다. 둘 다 제가 맡은 게임 줄에서 나왔습니다.</p>
+        <div class="case">
+          <h4>내가 만든 규칙에 내 PR이 걸렸다 <span class="case-result">미정으로 되돌림</span></h4>
+          <dl>
+            <div><dt>AI</dt><dd>게임 엔진을 구현하면서 발사 각도 범위 <code>(−π, π]</code>를 API·인증·설계 문서에서 확정으로 바꾸고 미정 표시를 지움. 같은 PR 본문에는 "구현자 해석, 사용자 확인 필요"라고 적혀 있었음</dd></div>
+            <div><dt>리뷰</dt><dd>B: "AGENTS.md의 '미정 사항을 임의로 확정하지 않는다'에 따라 승인 전에는 미정으로 되돌리거나, 승인을 받고 DEC·결정 기록을 연결해 주세요." 같은 리뷰에서 판을 돌린 뒤 벽 각도가 상대각·절대각으로 섞여 그려지는 결함도 찾음</dd></div>
+            <div><dt>대응</dt><dd>문서를 "미정(제안)"으로 되돌리고, 벽 각도를 절대각으로 통일한 뒤 세로 벽 테스트를 추가. 다음 날 사용자가 골라 DEC-061로 확정</dd></div>
+            <div><dt>배운 점</dt><dd>규칙은 AI에게만 주는 지시가 아니라 리뷰어가 인용할 수 있는 기준이어야 작동합니다. 규칙을 만든 사람도 예외가 아니었습니다.</dd></div>
+          </dl>
+        </div>
+        <div class="case">
+          <h4>평균 대신 최악을 재자 1초 멈춤이 나왔다 <span class="case-result">1,063ms → 13.5ms</span></h4>
+          <dl>
+            <div><dt>AI</dt><dd>AI 컨트롤러가 발사 한 번을 계획하는 데 85~95ms가 걸린다고 worklog에 기록. 계획은 경기를 돌리는 120Hz 틱과 같은 Worker에서 동기로 돎</dd></div>
+            <div><dt>리뷰</dt><dd>B: "worklog의 발사당 85~95ms(Node)가 알 9개 vs 9개에 판 돌리기 후보까지 본 최악 케이스인지 적혀 있지 않습니다."</dd></div>
+            <div><dt>측정</dt><dd>85~95ms는 표본 경기의 평균적인 발사였음. 최악 배치에서는 Worker가 약 1초 막혀 120Hz 타이머가 최대 1,063ms 밀림</dd></div>
+            <div><dt>수정</dt><dd>계획을 4ms 조각으로 나눠 틱에 양보하게 바꾸고, 최악 배치에서 타이머 간격이 60ms를 넘으면 실패하는 회귀 테스트 추가. 최대 간격 11~13.5ms (Node에서 측정, 브라우저 Worker에서는 재지 않음)</dd></div>
+            <div><dt>배운 점</dt><dd>AI는 측정한 값을 정직하게 보고했지만, 어떤 조건을 재야 하는지는 묻지 않았습니다. 측정 조건을 정하는 일은 사람에게 남아 있습니다.</dd></div>
+          </dl>
+        </div>
+
+        <h3 class="sub">구조와 판단</h3>
+        <p>AI는 전체 문서를 다 읽지 않고 지금 하는 일에 필요한 문서만 읽습니다. 그래서 문서마다 답하는 질문을 하나로 정하고, 한 정보는 한 문서에만 두고 나머지는 링크했습니다.</p>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>문서</th><th>답하는 질문 하나</th></tr></thead>
+            <tbody>
+              <tr><td>PRD</td><td>무엇을, 누구를 위해 만드나</td></tr>
+              <tr><td>DECISIONS</td><td>무엇이 언제 승인됐나 (사용자 메시지 원문을 근거로 남김)</td></tr>
+              <tr><td>adr/</td><td>왜 그렇게 골랐나 (대안·절충·재검토 조건)</td></tr>
+              <tr><td>DESIGN · design/</td><td>어떻게 구현하나 (API·DB·인증·게임·로컬·운영)</td></tr>
+              <tr><td>TASKS</td><td>무엇이 남았고 언제 완료인가 (작업 ID·담당·의존성·수용 기준)</td></tr>
+              <tr><td>PROGRESS</td><td>지금 어디까지 왔나</td></tr>
+              <tr><td>worklogs/</td><td>그날 어떤 조건에서 무엇을 확인했나 (한계·미검증 포함)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>모든 결정과 작업에 번호를 붙여 하나의 길로 이었습니다. 방해요소 10종 추가가 지나간 길입니다.</p>
+        <ol class="flow">
+          <li class="human"><span>결정 DEC-055<small>10종 추가, 턴마다 교체</small></span></li>
+          <li><span>설계 HAZ-001<small>게임·API 계약, 숨김 필드</small></span></li>
+          <li class="human"><span>확정 DEC-063<small>합의한 API 계약을 사용자가 확정</small></span></li>
+          <li><span>작업 IMPL-016<small>정상·예외 수용 기준</small></span></li>
+          <li><span>검증 worklog 11/03<small>47번 재도전해 18종 모두 사용</small></span></li>
+          <li class="human"><span>리뷰 · 병합<small>TASKS 완료, PROGRESS 반영</small></span></li>
+        </ol>
+        <p style="font-size:13px;color:var(--muted)">색칠한 칸 = 사람이 정하거나 확인한 단계</p>
+
+        <details class="more">
+          <summary>자세한 기록 펼치기 <span>게임 화면 · 맡은 일 상세 · 문제 정의 · 문서 4일 구현 6일 · 문서 체계 · ID 추적 · 작업 분배 · 코드 경계 · 검증 · 회고와 개인 전환 후</span></summary>
+          <div class="more-body">
+            <h4 class="more-h">무엇을 만들었나</h4>
+            <figure class="figure">
           <img src="../assets/img/alkkagi/gameplay.jpg" alt="증강 알까기 AI 대전 경기 화면" loading="lazy">
           <figcaption>AI 대전 경기 화면. 판 위의 알을 끌어 조준하고, 상대가 조준하는 동안 방해요소로 흔듭니다</figcaption>
         </figure>
-
-        <h3 class="sub">맡은 일</h3>
+        <h4 class="more-h">맡은 일 상세</h4>
         <ul>
           <li><strong>팀 기간 · 문서·협업 체계</strong> — 문서를 책임별로 재편하고 중복 제거(DOC-001~010), AGENTS.md 작업 목적 표와 AI 작업 규칙, CONTRIBUTING·Issue·PR 양식, 결정 기록·ADR의 대체 규칙, 날짜별 worklog 양식</li>
           <li><strong>팀 기간 · 게임 줄 구현</strong> — 게임 엔진 game-core(IMPL-002), 경기 실행 game-runtime(IMPL-003), 로컬 2인 SharedWorker(IMPL-004), AI 대전 Web Worker(IMPL-005), 온라인 클라이언트(IMPL-010), 인게임 시점·HUD·결과 화면(IMPL-020·021)</li>
@@ -397,7 +497,7 @@
           <li><strong>개인 전환 (2026-11-25~)</strong> — 팀 기록을 legacy로 동결하고, 회고에서 찾은 빈틈을 CI·운영 기준·백업으로 메우는 중</li>
         </ul>
 
-        <h3 class="sub">문제: AI와 둘이 일하면</h3>
+        <h4 class="more-h">문제: AI와 둘이 일하면</h4>
         <p>AI는 코드를 빠르게 쓰지만, 대화가 끝나면 맥락을 잊고 비어 있는 결정은 그럴듯하게 채웁니다. 개발자 둘이 각자 AI와 일하면 이 문제가 두 배가 되고 서로의 작업까지 부딪힙니다. 구현 전에 다섯 가지 문제를 정하고 각각에 장치를 두었습니다.</p>
         <div class="table-wrap">
           <table class="table">
@@ -412,7 +512,7 @@
           </table>
         </div>
 
-        <h3 class="sub">문서 4일, 구현 6일</h3>
+        <h4 class="more-h">문서 4일, 구현 6일</h4>
         <p>구현을 일부러 4일 늦게 시작했습니다. AI에게 일을 맡기려면 무엇을 만들지(PRD), 어떻게 만들지(설계), 언제 끝난 것인지(수용 기준)가 먼저 있어야 한다고 봤기 때문입니다. 10월 30일에 커밋 69개가 몰린 날은 코드가 아니라 상세 설계를 확정하고 구현 작업 13건을 등록한 날입니다.</p>
         <p class="flow-label">문서·설계 4일 · 커밋 77개</p>
         <ol class="flow">
@@ -431,25 +531,12 @@
           <li><span>11/05 감정표현 · 로비<small>24</small></span></li>
         </ol>
 
-        <h3 class="sub">문서 체계</h3>
+        <h4 class="more-h">문서 체계</h4>
         <p>
           AI에게 매번 프로젝트를 설명하는 대신, AI가 일을 시작할 때 반드시 읽는 진입점을 하나 두었습니다. <code>CLAUDE.md</code>는 <code>@AGENTS.md</code> 한 줄뿐이고 Codex는 <code>AGENTS.md</code>를 바로 읽어,
           두 사람이 다른 AI 도구를 써도 같은 규칙으로 일합니다. 중심은 "작업 목적 → 읽을 문서 → 쓸 곳" 표입니다. AI는 전체 문서를 다 읽지 않고 지금 하는 일에 필요한 문서만 읽습니다.
         </p>
-        <div class="table-wrap">
-          <table class="table">
-            <thead><tr><th>문서</th><th>답하는 질문 하나</th></tr></thead>
-            <tbody>
-              <tr><td>PRD</td><td>무엇을, 누구를 위해 만드나</td></tr>
-              <tr><td>DECISIONS</td><td>무엇이 언제 승인됐나 (사용자 메시지 원문을 근거로 남김)</td></tr>
-              <tr><td>adr/</td><td>왜 그렇게 골랐나 (대안·절충·재검토 조건)</td></tr>
-              <tr><td>DESIGN · design/</td><td>어떻게 구현하나 (API·DB·인증·게임·로컬·운영)</td></tr>
-              <tr><td>TASKS</td><td>무엇이 남았고 언제 완료인가 (작업 ID·담당·의존성·수용 기준)</td></tr>
-              <tr><td>PROGRESS</td><td>지금 어디까지 왔나</td></tr>
-              <tr><td>worklogs/</td><td>그날 어떤 조건에서 무엇을 확인했나 (한계·미검증 포함)</td></tr>
-            </tbody>
-          </table>
-        </div>
+        
         <p>같은 내용이 두 문서에 있으면 AI는 한쪽만 고치고, 다음 세션의 AI는 어긋난 쪽을 읽습니다. 그래서 2일차에 문서를 책임별로 다시 나누고(ADR-0001·0002) 다른 문서는 내용을 복사하지 않고 해당 절을 링크하게 했습니다. AGENTS.md에는 AI가 지킬 규칙 5개를 두었습니다.</p>
         <ul>
           <li><strong>승인된 범위만 진행</strong> — 작업 ID가 없으면 먼저 등록하고 범위·수용 기준부터 적는다</li>
@@ -459,17 +546,9 @@
           <li><strong>비밀값은 어디에도</strong> — 환경변수 값과 비밀정보를 문서·로그·Issue·PR에 복사하지 않는다</li>
         </ul>
 
-        <h3 class="sub">ID로 추적하기</h3>
+        <h4 class="more-h">ID로 추적하기</h4>
         <p>모든 결정과 작업에 번호를 붙였습니다. <code>DEC-055</code>로 저장소를 검색하면 PRD, 결정 기록, 설계 문서 3개, TASKS, worklog, PROGRESS가 함께 나옵니다. AI에게 "DEC-055를 반영해"라고 하면 어디를 읽고 어디를 고쳐야 하는지가 정해집니다. 방해요소 10종 추가가 지나간 길입니다.</p>
-        <ol class="flow">
-          <li class="human"><span>결정 DEC-055<small>10종 추가, 턴마다 교체</small></span></li>
-          <li><span>설계 HAZ-001<small>게임·API 계약, 숨김 필드</small></span></li>
-          <li class="human"><span>확정 DEC-063<small>합의한 API 계약을 사용자가 확정</small></span></li>
-          <li><span>작업 IMPL-016<small>정상·예외 수용 기준</small></span></li>
-          <li><span>검증 worklog 11/03<small>47번 재도전해 18종 모두 사용</small></span></li>
-          <li class="human"><span>리뷰 · 병합<small>TASKS 완료, PROGRESS 반영</small></span></li>
-        </ol>
-        <p style="font-size:13px;color:var(--muted)">색칠한 칸 = 사람이 정하거나 확인한 단계</p>
+        
         <p>
           직접 플레이해 보니 교체가 라운드마다가 아니라 턴마다 일어났습니다. 기존 결정을 지우지 않고 <code>DEC-067</code>로 교체 주기를 라운드마다로 바꾸고,
           <code>DEC-055</code>에는 "일부 대체(DEC-067)"라고 표시했습니다. 새 세션의 AI는 이 표시를 보고 최신 결정으로 넘어가므로 낡은 결정을 근거로 일하지 않습니다.
@@ -477,7 +556,7 @@
           게임 규칙("증강" → 무작위 "방해요소"), 작업 순서(로컬 2인·AI 대전 먼저, 온라인은 뒤, DEC-065), 디자인 방향도 같은 방식으로 세 번 바꿨습니다.
         </p>
 
-        <h3 class="sub">작업 분배와 리뷰 관문</h3>
+        <h4 class="more-h">작업 분배와 리뷰 관문</h4>
         <p>두 사람이 각자 AI로 빠르게 만들면 같은 파일을 동시에 고치는 순간 충돌 비용이 커집니다. 그래서 작업을 두 줄로 나누고, 두 줄이 만나는 지점의 타입은 <code>shared</code> 패키지(Zod 스키마)에 먼저 고정했습니다. 순서는 TASKS의 의존성으로 맞췄습니다.</p>
         <div class="table-wrap">
           <table class="table">
@@ -523,29 +602,7 @@
           <div class="stat"><b>33</b><span>리뷰를 반영한 후속 커밋</span></div>
         </div>
 
-        <h3 class="sub">규칙이 실제로 걸린 순간</h3>
-        <p>PR 리뷰와 worklog에서 AI의 산출물이 사람에 의해 바뀐 순간입니다. 둘 다 제가 맡은 게임 줄에서 나왔습니다.</p>
-        <div class="case">
-          <h4>내가 만든 규칙에 내 PR이 걸렸다 <span class="case-result">미정으로 되돌림</span></h4>
-          <dl>
-            <div><dt>AI</dt><dd>게임 엔진을 구현하면서 발사 각도 범위 <code>(−π, π]</code>를 API·인증·설계 문서에서 확정으로 바꾸고 미정 표시를 지움. 같은 PR 본문에는 "구현자 해석, 사용자 확인 필요"라고 적혀 있었음</dd></div>
-            <div><dt>리뷰</dt><dd>B: "AGENTS.md의 '미정 사항을 임의로 확정하지 않는다'에 따라 승인 전에는 미정으로 되돌리거나, 승인을 받고 DEC·결정 기록을 연결해 주세요." 같은 리뷰에서 판을 돌린 뒤 벽 각도가 상대각·절대각으로 섞여 그려지는 결함도 찾음</dd></div>
-            <div><dt>대응</dt><dd>문서를 "미정(제안)"으로 되돌리고, 벽 각도를 절대각으로 통일한 뒤 세로 벽 테스트를 추가. 다음 날 사용자가 골라 DEC-061로 확정</dd></div>
-            <div><dt>배운 점</dt><dd>규칙은 AI에게만 주는 지시가 아니라 리뷰어가 인용할 수 있는 기준이어야 작동합니다. 규칙을 만든 사람도 예외가 아니었습니다.</dd></div>
-          </dl>
-        </div>
-        <div class="case">
-          <h4>평균 대신 최악을 재자 1초 멈춤이 나왔다 <span class="case-result">1,063ms → 13.5ms</span></h4>
-          <dl>
-            <div><dt>AI</dt><dd>AI 컨트롤러가 발사 한 번을 계획하는 데 85~95ms가 걸린다고 worklog에 기록. 계획은 경기를 돌리는 120Hz 틱과 같은 Worker에서 동기로 돎</dd></div>
-            <div><dt>리뷰</dt><dd>B: "worklog의 발사당 85~95ms(Node)가 알 9개 vs 9개에 판 돌리기 후보까지 본 최악 케이스인지 적혀 있지 않습니다."</dd></div>
-            <div><dt>측정</dt><dd>85~95ms는 표본 경기의 평균적인 발사였음. 최악 배치에서는 Worker가 약 1초 막혀 120Hz 타이머가 최대 1,063ms 밀림</dd></div>
-            <div><dt>수정</dt><dd>계획을 4ms 조각으로 나눠 틱에 양보하게 바꾸고, 최악 배치에서 타이머 간격이 60ms를 넘으면 실패하는 회귀 테스트 추가. 최대 간격 11~13.5ms (Node에서 측정, 브라우저 Worker에서는 재지 않음)</dd></div>
-            <div><dt>배운 점</dt><dd>AI는 측정한 값을 정직하게 보고했지만, 어떤 조건을 재야 하는지는 묻지 않았습니다. 측정 조건을 정하는 일은 사람에게 남아 있습니다.</dd></div>
-          </dl>
-        </div>
-
-        <h3 class="sub">코드로 막은 경계</h3>
+        <h4 class="more-h">코드로 막은 경계</h4>
         <p>문서 규칙만으로 부족한 부분은 코드 구조로 막았습니다. 게임 엔진 하나가 실행 경로 셋(로컬 2인 · AI 대전 · 온라인)에서 그대로 돕니다. 덕분에 서버·DB 없이 로컬과 AI 대전으로 먼저 만들고 검증한 뒤 온라인으로 넓힐 수 있었습니다.</p>
         <ul>
           <li><strong>엔진 격리</strong> — game-core는 DOM·네트워크·DB를 import하지 못하게 ESLint 규칙으로 막음. AI가 실수로 화면이나 네트워크 코드를 섞으면 린트가 실패</li>
@@ -554,7 +611,7 @@
           <li><strong>정보 차단</strong> — 좌석별 화면을 따로 만들어(<code>getViewFor</code>) 상대의 방해요소를 보내지 않음</li>
         </ul>
 
-        <h3 class="sub">검증</h3>
+        <h4 class="more-h">검증</h4>
         <ul>
           <li><strong>자동 테스트 423개</strong> — 물리·승패·턴·시간·방해요소 효과, 좌석별 화면에서 비공개 정보가 새지 않는지까지 검사</li>
           <li><strong>테스트가 정말 잡는지</strong> — 일부러 코드를 지워 테스트가 실패하는 것을 본 뒤 되돌림. 항상 통과하던 확인 스크립트를 찾아 직접 관찰로 바꿈</li>
@@ -563,7 +620,7 @@
           <li><strong>안 한 것은 안 했다고</strong> — "사용자 요청에 따라 이 변경 뒤 테스트·빌드를 실행하지 않았다" 같은 한 줄이 다음 날 회귀를 추적하는 단서가 됨</li>
         </ul>
 
-        <h3 class="sub">회고 → 개인 전환 후</h3>
+        <h4 class="more-h">회고 → 개인 전환 후</h4>
         <p>문서를 4일 쓰고도 10일 안에 대전 모드 세 가지를 끝냈고, 여러 번 바뀐 결정도 번호 하나로 유효한 것을 찾을 수 있었습니다. 반대로 사람의 확인에만 기대던 곳에서 구멍이 났습니다. 개인 프로젝트로 바꾼 뒤 그 구멍부터 메우고 있습니다.</p>
         <div class="table-wrap">
           <table class="table wrap">
@@ -581,11 +638,16 @@
           <img src="../assets/img/alkkagi/itch-deploy.png" alt="증강 알까기 배포 경로와 실행 환경: Cloudflare, HostHatch VM, Docker, R2 백업, Discord 알림" loading="lazy">
           <figcaption>개인 전환 후 배포 경로(실선: 지금, 점선: 계획)와 VM 실행 환경</figcaption>
         </figure>
-        <p style="font-size:14px;color:var(--muted)">
-          <strong style="color:var(--fg)">남은 일</strong> — 자동 배포(OPS-003)·모니터링(OBS-001)·부하 기준선(VAL-003)은 아직 없습니다. 이 작업들도 같은 문서 체계로 TASKS에 등록해 두었습니다.
-        </p>
+        
 
-        <h3 class="sub">근거 자료</h3>
+          </div>
+        </details>
+
+        <h3 class="sub">한계와 근거</h3>
+        <p class="note">
+          자동 배포(OPS-003)·모니터링(OBS-001)·부하 기준선(VAL-003)은 아직 없습니다. 이 작업들도 같은 문서 체계로 TASKS에 등록해 두었습니다.
+        </p>
+        <p class="note">다시 쓸 진단 지식을 트러블슈팅 문서로 옮긴 사례는 아직 0건입니다.</p>
         <div class="doc-links">
           <a class="doc-link" href="https://github.com/a4527/augmented-alkkagi" target="_blank" rel="noopener">
             <em>GitHub</em><strong>소스 저장소</strong><span>코드, 테스트, 문서 전체</span>
@@ -611,7 +673,7 @@
             <h2>파일 공유 서비스 온프레미스 → AWS 마이그레이션</h2>
           <p class="lead">
             Spring Boot 파일 공유 API를 Docker Compose 기준선에서 Terraform으로 구성한 AWS로 옮겼습니다. <strong>코드가 아니라 실행 환경을 옮기는 일</strong>이라
-            API·데이터 계약은 그대로 두고, 옮긴 뒤에는 장애와 잘못된 배포를 일부러 넣어 감지·복구·롤백을 수치로 확인했습니다. 모든 수치는 작업일지의 실측입니다.
+            API·데이터 계약은 그대로 두고, 옮긴 뒤에는 장애와 잘못된 배포를 일부러 넣어 감지·복구·롤백을 수치로 확인했습니다.
           </p>
           <div class="tags">
             <span class="tag">Terraform</span><span class="tag">ECS Fargate</span><span class="tag">ALB</span><span class="tag">Aurora Serverless v2</span>
@@ -620,181 +682,179 @@
           </div>
         </header>
 
-        <div class="stats">
-          <div class="stat"><b>3분 13초</b><span>기능이 깨진 배포를 감지해 자동 롤백</span></div>
-          <div class="stat"><b>47초</b><span>인프라 수동 변경(drift) 탐지</span></div>
-          <div class="stat"><b>104초 / 15.2분</b><span>DB 복원 RPO / RTO (목표 5분 / 60분)</span></div>
-          <div class="stat"><b>404 → 92초</b><span>task 강제 중지 후 중단 시간</span></div>
-          <div class="stat"><b>3.5배</b><span>목록 커서 페이지 후 처리량 (59.4 → 206.9 rps)</span></div>
-          <div class="stat"><b>16건</b><span>검증하면서 찾아 고친 결함</span></div>
+        <h3 class="sub">바뀐 것</h3>
+        <div class="ba">
+          <div class="ba-item">
+            <p class="ba-label">잘못된 배포</p>
+            <p class="ba-change"><s>사람이 알아챔</s><b>3분 13초</b></p>
+            <p class="ba-note">health는 정상인데 업로드가 깨진 이미지를 운영 smoke가 잡아 자동 롤백</p>
+          </div>
+          <div class="ba-item">
+            <p class="ba-label">조회 p95 · 40 VU</p>
+            <p class="ba-change"><s>1,783ms</s><b>121ms</b></p>
+            <p class="ba-note">목록 API를 커서 페이지로 바꿔 파일이 쌓여도 느려지지 않음. 처리량 3.5배</p>
+          </div>
+          <div class="ba-item">
+            <p class="ba-label">task 장애 중단</p>
+            <p class="ba-change"><s>404초</s><b>92초</b></p>
+            <p class="ba-note">대상 그룹 연결 정리 300초 → 30초. 사람 개입 없이 복구</p>
+          </div>
         </div>
+        <p class="note">모든 수치는 작업일지의 실측입니다. 그 밖에 drift 47초 탐지, DB 복원 RPO 104초 / RTO 15.2분, 검증으로 찾아 고친 결함 16건.</p>
 
-        <figure class="figure">
-          <img src="../assets/img/aws-migration/aws-architecture.png" alt="AWS 구성도: ALB, ECS Fargate, Aurora, ElastiCache, S3, GuardDuty 이벤트 파이프라인" loading="lazy">
-          <figcaption>us-east-1 · Terraform 모듈 13개 · 유지(dev-data) / 실습(dev) 계층 분리</figcaption>
-        </figure>
+        <h3 class="sub">내가 한 일</h3>
+        <ul class="did">
+          <li><strong>기준선부터 만들고 같은 시험으로 비교</strong> — 온프레미스 Compose 스택으로 기능·장애·정합성 시나리오를 만든 뒤 AWS에서 그대로 실행 <span class="res">→ 예상된 차이 2건 외 동일</span></li>
+          <li><strong>Terraform을 유지/실습 계층으로 분리</strong> — 데이터는 남기고 NAT·ALB·컴퓨트만 실습 때 apply <span class="res">→ 대기 월 $1 미만, 약 6분이면 다시 기동</span></li>
+          <li><strong>승인과 자동 롤백이 있는 배포</strong> — digest 고정 이미지를 staging → 승인 → 운영으로, 배포 후 smoke·5xx 확인 <span class="res">→ 깨진 배포 두 종류 모두 자동 롤백</span></li>
+          <li><strong>일부러 깨뜨려 보기</strong> — task 중지·S3 권한 제거·Redis 재부팅·전체 중단·DB 시점 복원 등 8종과 k6 부하 <span class="res">→ 결함 16건 발견·수정</span></li>
+        </ul>
 
-        <h3 class="sub">문제와 제약</h3>
-        <p>목표는 사내 파일 공유 서비스(인증, 업로드·다운로드·삭제, 메타데이터, 캐시)를 온프레미스와 AWS에서 같은 기능 기준으로 비교할 수 있게 운영하는 것이었습니다. 저장소·DB·캐시·배포 방식이 바뀌어도 API 계약은 그대로여야 합니다.</p>
-        <div class="table-wrap">
-          <table class="table">
-            <thead><tr><th>실제 제약</th><th>설계에 준 영향</th></tr></thead>
-            <tbody>
-              <tr><td>공유 AWS 계정, 정리 정책이 태그 없는 리소스·장기 키를 지움</td><td>모든 리소스에 Owner 태그 강제, 사람은 <code>aws login</code> 단기 자격 증명, CI는 OIDC</td></tr>
-              <tr><td>월 예산 $10</td><td>유지/실습 계층 분리, Aurora 0 ACU 자동 일시정지, NAT 1개, 실습마다 destroy</td></tr>
-              <tr><td>1인 운영, 하루 몇 시간 실습</td><td>사람의 승인은 운영 배포·인프라 적용에만, 나머지는 자동 판정</td></tr>
-              <tr><td>실제 운영 트래픽 없음</td><td>SLO는 실습 세션 단위로 정의, 장기 가용성 실적으로 주장하지 않음</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <h3 class="sub">진행 단계</h3>
-        <ol class="steps">
-          <li><strong>온프레미스 기준선 (11-17)</strong><span>nginx·Spring Boot·PostgreSQL·Redis·MinIO를 Compose로 띄우고 기능·장애·정합성 시나리오로 비교 기준을 만듦</span></li>
-          <li><strong>이전 준비 (11-18 ~ 20)</strong><span>리전·인증·예산·태그 결정, Terraform 유지/실습 계층 분리, 원격 state, 비밀값 SSM. 시험 데이터뿐이라 데이터는 옮기지 않기로 결정</span></li>
-          <li><strong>배포 · 계약 비교 (11-20)</strong><span>같은 이미지를 Spring 프로필만 바꿔 ECS에 배포, 같은 시나리오를 AWS에서 돌려 예상된 차이 2건 외 동일 결과 확인</span></li>
-          <li><strong>운영 검증 (11-20 ~ 24)</strong><span>장애 주입·복구·알람·백업 복원·배포 통제·drift·변경 감시·부하</span></li>
-          <li><strong>비교 · 개선 (11-24)</strong><span>설계 대안 5가지를 정가로 비교하고, 개선 3가지를 같은 조건으로 전후 측정</span></li>
-        </ol>
-
-        <h3 class="sub">온프레미스 → AWS 대응</h3>
-        <p>애플리케이션 코드는 그대로 두고 실행 환경과 외부 의존성만 바꿨습니다. 포트·어댑터 구조라 같은 이미지가 Spring 프로필(<code>postgres</code> · <code>redis</code> · <code>s3</code>)만 바꿔 양쪽에서 돕니다.</p>
-        <div class="table-wrap">
-          <table class="table">
-            <thead><tr><th>역할</th><th>온프레미스</th><th>AWS</th><th>바뀐 점</th></tr></thead>
-            <tbody>
-              <tr><td>진입점</td><td>nginx</td><td>ALB (2 AZ)</td><td>헤더 규칙으로 staging 분기</td></tr>
-              <tr><td>앱</td><td>컨테이너 1개</td><td>ECS Fargate 운영 1~4 + staging 1</td><td>rolling 배포·circuit breaker·Auto Scaling</td></tr>
-              <tr><td>DB</td><td>PostgreSQL 16</td><td>Aurora PostgreSQL 16 Serverless v2</td><td>스키마 그대로, 0 ACU 일시정지</td></tr>
-              <tr><td>캐시</td><td>Redis 7</td><td>ElastiCache Redis (TLS)</td><td>같은 키 계약</td></tr>
-              <tr><td>파일</td><td>MinIO</td><td>S3 (버전 관리)</td><td>같은 S3 API, gateway endpoint로 NAT 우회</td></tr>
-              <tr><td>악성코드 검사</td><td>없음</td><td>GuardDuty → EventBridge → SQS → 앱</td><td>검사 전 다운로드 409, 감염 403</td></tr>
-              <tr><td>비밀값</td><td><code>.env</code></td><td>SSM SecureString → ECS secrets</td><td>state·환경변수에 평문 없음</td></tr>
-              <tr><td>배포</td><td>compose up</td><td>GitHub Actions(OIDC) → ECR → staging → 승인 → 운영</td><td>자동 판정·롤백</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <h3 class="sub">CI/CD와 배포 통제</h3>
-        <p>digest를 고정한 이미지 하나를 staging에서 확인한 뒤 사람이 승인해야 운영으로 갑니다. 배포 후에도 smoke와 5xx를 다시 보고, 실패하면 직전 revision으로 돌아갑니다.</p>
-        <ol class="flow">
-          <li><span>PR<small>test · build · Trivy</small></span></li>
-          <li><span>main 병합<small>OIDC · ECR push · digest 고정</small></span></li>
-          <li><span>staging<small>DB 깨우기 · 배포 · smoke 8단계</small></span></li>
-          <li class="human"><span>승인<small>required reviewer</small></span></li>
-          <li><span>production<small>배포 · smoke · 5xx 확인</small></span></li>
-          <li><span>실패 시 롤백<small>직전 revision + 알림</small></span></li>
-        </ol>
-        <div class="table-wrap">
-          <table class="table">
-            <thead><tr><th>배포 훈련</th><th>결과</th></tr></thead>
-            <tbody>
-              <tr><td>drill A · 기동 실패 이미지</td><td>staging에서 circuit breaker가 약 7.4분 만에 자동 롤백, 운영 승격 없음. 처음엔 롤백이 알림 없이 끝나 배포 실패 이벤트 → SNS를 추가</td></tr>
-              <tr><td>drill B · health는 정상인데 업로드가 깨진 이미지</td><td>운영 smoke가 업로드 500을 감지해 3분 13초 만에 직전 revision으로 롤백</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="fig-grid">
+        <h3 class="sub">대표 사례</h3>
+        <div class="case">
+          <h4>파일이 쌓일수록 느려졌다 <span class="case-result">p95 1,783 → 121ms</span></h4>
+          <dl>
+            <div><dt>발견</dt><dd>40 VU 부하 중 ALB p95가 0.39초에서 1.96초까지 계속 올라감. 같은 시간 분당 처리 요청은 5,623 → 2,375로 줄어듦</dd></div>
+            <div><dt>원인</dt><dd>목록 API가 사용자의 파일 전체를 한 번에 반환. 시험이 업로드한 파일이 쌓일수록 응답이 무거워짐</dd></div>
+            <div><dt>수정</dt><dd>커서 페이지(기본 20·최대 100)와 (owner_id, id) 인덱스, 같은 스크립트·같은 조건(task 1개)으로 재측정</dd></div>
+            <div><dt>결과</dt><dd>처리량 59.4 → 206.9 rps, 11,477건이 쌓여도 ALB p95 0.09초로 유지</dd></div>
+          </dl>
           <figure class="figure">
-            <a href="../assets/img/aws-migration/c22-actions-pipeline.png" target="_blank" rel="noopener"><img src="../assets/img/aws-migration/c22-actions-pipeline.png" alt="GitHub Actions 배포 파이프라인: test, image, publish, staging, 승인, production" loading="lazy"></a>
-            <figcaption>test → image → publish → staging → 승인 → production</figcaption>
+            <a href="../assets/img/aws-migration/c27-dashboard-after.png" target="_blank" rel="noopener"><img src="../assets/img/aws-migration/c27-dashboard-after.png" alt="개선 후 부하 대시보드: 분당 요청 1.8만 건에도 응답 시간 p95가 낮게 유지" loading="lazy"></a>
+            <figcaption>개선 후 부하 — 분당 요청 1.8만 건에도 응답 시간 p95가 낮게 유지</figcaption>
           </figure>
+        </div>
+        <div class="case">
+          <h4>health는 정상인데 업로드가 깨진 배포 <span class="case-result">3분 13초 자동 롤백</span></h4>
+          <dl>
+            <div><dt>위험</dt><dd>ECS circuit breaker는 기동·health 실패만 잡음. 서버는 떠 있는데 기능이 깨진 이미지는 그대로 운영에 남음</dd></div>
+            <div><dt>장치</dt><dd>운영 배포 직후 smoke(가입·로그인·업로드·다운로드 해시·삭제)와 5xx 확인, 실패하면 배포 전에 기록한 직전 revision으로 되돌림</dd></div>
+            <div><dt>훈련</dt><dd>업로드만 500을 내는 이미지를 승인까지 통과시킴 → smoke 4단계에서 실패 감지 → 직전 revision으로 롤백 완료</dd></div>
+            <div><dt>보완</dt><dd>기동 실패 훈련에서 circuit breaker 롤백이 알림 없이 끝나는 것을 발견해 배포 실패 이벤트 → SNS 알림 추가</dd></div>
+          </dl>
           <figure class="figure">
             <a href="../assets/img/aws-migration/c23-drill-b-rollback.png" target="_blank" rel="noopener"><img src="../assets/img/aws-migration/c23-drill-b-rollback.png" alt="drill B: production smoke 실패 후 직전 revision 롤백 성공" loading="lazy"></a>
-            <figcaption>drill B — production smoke 실패 → 직전 revision 롤백</figcaption>
+            <figcaption>운영 smoke 실패 → 직전 revision 롤백</figcaption>
           </figure>
         </div>
 
-        <h3 class="sub">IaC와 drift</h3>
-        <p>Terraform state를 둘로 나눠 데이터는 남기고 비싼 컴퓨트만 실습할 때 띄웁니다. 실습 계층은 약 6분이면 다시 뜨고, 쉬는 동안 비용은 월 $1 미만입니다.</p>
-        <div class="table-wrap">
-          <table class="table">
-            <thead><tr><th>계층</th><th>리소스</th><th>수명</th></tr></thead>
-            <tbody>
-              <tr><td>유지 dev-data</td><td>VPC·subnet, S3, Aurora, SSM, ECR, OIDC role, 알람 SNS, CloudTrail, 예산</td><td>계속 유지</td></tr>
-              <tr><td>실습 dev</td><td>NAT, ALB, ECS·Auto Scaling, ElastiCache, Lambda, GuardDuty 검사, SQS, 대시보드·알람</td><td>실습마다 apply → destroy</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <ul>
-          <li><strong>권한 분리</strong> — PR은 읽기 전용 role로 plan만, main은 저장한 plan을 승인 뒤 apply. apply role은 자기 자신을 고칠 수 없음</li>
-          <li><strong>비밀값</strong> — ephemeral 비밀번호 + write-only 인자로 tfvars·plan·state에 평문 없음</li>
-          <li><strong>drift 시험</strong> — 알람 임계값을 CLI로 60 → 95로 바꾸자 매일 도는 drift 검사가 47초 만에 실패하며 변경 1건을 보였고, 같은 run의 승인 apply로 복구</li>
-          <li><strong>drift가 못 보는 곳</strong> — 다른 계층이 따로 붙인 SG 규칙·경로 변경은 CloudTrail로 API 호출을 감시해 1분 안에 이메일</li>
-        </ul>
+        <h3 class="sub">구조와 판단</h3>
         <figure class="figure">
-          <a href="../assets/img/aws-migration/c24-terraform-drift.png" target="_blank" rel="noopener"><img src="../assets/img/aws-migration/c24-terraform-drift.png" alt="Terraform drift 검사 실패와 변경 1건, 같은 run의 승인 apply" loading="lazy"></a>
-          <figcaption>drift (dev) 실패와 변경 1건 → 같은 run의 승인 apply</figcaption>
+          <img src="../assets/img/aws-migration/aws-architecture.png" alt="AWS 구성도: ALB, ECS Fargate, Aurora, ElastiCache, S3, GuardDuty 이벤트 파이프라인" loading="lazy">
+          <figcaption>us-east-1 · Terraform 모듈 13개 · 같은 이미지를 Spring 프로필만 바꿔 온프레미스와 AWS에서 실행</figcaption>
         </figure>
-
-        <h3 class="sub">장애 주입 훈련</h3>
         <div class="table-wrap">
           <table class="table">
-            <thead><tr><th>훈련</th><th>사용자 영향</th><th>감지 · 복구</th></tr></thead>
-            <tbody>
-              <tr><td>운영 task 강제 중지</td><td>502/503</td><td><code>alb-elb-5xx</code> 약 3분, 사람 개입 없이 자동 복구. 중단 404초 → delay 조정 후 92초</td></tr>
-              <tr><td>task role에서 S3 권한 제거</td><td>업로드 500 6건</td><td>요청 ID로 추적 → 결함 2건 수정</td></tr>
-              <tr><td>Redis 재부팅 (약 2분)</td><td>없음 (p95 0.43 → 0.65초)</td><td>DB로 우회, 자동</td></tr>
-              <tr><td>전체 중단 (desired 0, 4분)</td><td>503/502</td><td>처음엔 알람 미발화 → 빈 지표를 0으로 채워 수정</td></tr>
-              <tr><td>Lambda 실패 주입</td><td>없음 (태그만 누락)</td><td>약 1분 40초에 알람</td></tr>
-              <tr><td>DB 시점 복원</td><td>—</td><td>RPO 104초 / RTO 15.2분, 행·객체·크기·해시 일치</td></tr>
-              <tr><td>S3 삭제 복구</td><td>—</td><td>버전 관리로 15초, 같은 해시</td></tr>
-              <tr><td>악성코드(EICAR) 업로드</td><td>—</td><td>2~4초 안에 격리, 다운로드 403</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <h3 class="sub">부하와 개선 측정</h3>
-        <p>AWS 안의 k6 task로 40 VU(단건 조회 70%·목록 20%·100KB 업로드 10%)를 걸었습니다. 기준선에서 문제를 찾고, 개선 세 가지(목록 커서 페이지, S3 gateway endpoint, deregistration delay 30초)를 적용한 뒤 같은 스크립트·같은 조건(task 최대 1개)으로 다시 쟀습니다.</p>
-        <div class="table-wrap">
-          <table class="table">
-            <thead><tr><th>지표</th><th>변경 전</th><th>변경 후</th></tr></thead>
-            <tbody>
-              <tr><td>처리량</td><td>59.4 rps</td><td>206.9 rps</td></tr>
-              <tr><td>조회 p50 / p95 / p99</td><td>207 / 1,783 / 2,913ms</td><td>11 / 121 / 199ms</td></tr>
-              <tr><td>업로드 p95</td><td>1,694ms</td><td>394ms</td></tr>
-              <tr><td>ALB p95 추이</td><td>0.39 → 1.96초 (파일이 쌓일수록 증가)</td><td>0.28 → 0.09초 (11,477건이 쌓여도 증가 없음)</td></tr>
-              <tr><td>S3 210MB 중 NAT 처리</td><td>—</td><td>0.6MB</td></tr>
-              <tr><td>task 중지 중단</td><td>404초</td><td>92초</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <figure class="figure">
-          <a href="../assets/img/aws-migration/c27-dashboard-after.png" target="_blank" rel="noopener"><img src="../assets/img/aws-migration/c27-dashboard-after.png" alt="개선 후 부하 대시보드: 분당 요청 1.8만 건에도 응답 시간 p95가 낮게 유지" loading="lazy"></a>
-          <figcaption>개선 후 부하 — 분당 요청 1.8만 건에도 응답 시간 p95가 낮게 유지</figcaption>
-        </figure>
-        <p style="font-size:14px;color:var(--muted)">세 변경을 함께 적용해 처리량 증가에서 endpoint 몫은 분리하지 않았습니다. Auto Scaling(1~4)만 켰을 때는 처리량 +23%, 오류 0이었습니다.</p>
-
-        <h3 class="sub">찾아 고친 결함 (16건 중)</h3>
-        <div>
-          <div class="issue"><h4>S3 권한을 잃으면 “파일 없음(404)”으로 응답</h4><p>장애가 사용자 실수처럼 보였음. <span class="fix">저장소 접근 실패를 503으로 구분.</span></p></div>
-          <div class="issue"><h4>짧은 5xx 폭주를 알람이 놓침</h4><p>지표가 1~2분 늦게 들어와 1개 기간 평가가 비어 있었음. <span class="fix">“3분 중 1번” 평가로 변경.</span></p></div>
-          <div class="issue"><h4>Auto Scaling이 확장 뒤 46분 넘게 축소되지 않음</h4><p>CPU가 1%여도 JVM이 힙을 반환하지 않아 메모리 정책이 축소를 막음. <span class="fix">메모리 정책은 확장 전용으로 바꿔 3 → 1 축소 확인.</span></p></div>
-          <div class="issue"><h4>목록 API가 파일 전체를 반환</h4><p>시험 중 파일이 쌓일수록 p95가 0.39 → 1.96초로 늘어남. <span class="fix">커서 페이지 + (owner_id, id) 인덱스로 처리량 3.5배.</span></p></div>
-          <div class="issue"><h4>task 교체에 6분 44초</h4><p>대상 그룹 deregistration delay 300초가 끝날 때까지 새 task가 뜨지 않음. <span class="fix">30초로 줄여 92초로 단축.</span></p></div>
-        </div>
-        <p class="note">작업 방식 사고도 있었습니다. 로컬 apply 뒤 커밋을 늦게 push해 CI가 코드 기준으로 규칙 2개를 지웠고, 이후 "CI가 apply하는 계층은 병합 → CI apply 순서"를 지켰습니다.</p>
-
-        <h3 class="sub">설계 판단과 비용</h3>
-        <div class="table-wrap">
-          <table class="table">
-            <thead><tr><th>선택</th><th>이유</th><th>대안</th></tr></thead>
+            <thead><tr><th>선택</th><th>이유</th><th>버린 대안</th></tr></thead>
             <tbody>
               <tr><td>ECS Fargate</td><td>노드 관리 없이 rolling·circuit breaker·Auto Scaling, 1인 운영에 적합</td><td>EKS (클러스터만 월 $73 추가)</td></tr>
               <tr><td>Aurora Sv2, 0 ACU</td><td>쉬는 동안 스토리지만 과금, 짧은 실습에 가장 저렴</td><td>RDS t4g.micro 상시 약 $14/월</td></tr>
-              <tr><td>계층 분리</td><td>데이터는 유지, NAT·ALB·컴퓨트는 실습 때만 → 대기 월 $1 미만, 실습 시간당 약 $0.2~0.3</td><td>단일 state</td></tr>
-              <tr><td>NAT 1개</td><td>AZ별 NAT는 고정비 두 배. 한 AZ 장애 시 아웃바운드가 끊기는 위험 감수</td><td>AZ별 NAT</td></tr>
-              <tr><td>S3 gateway endpoint</td><td>무료로 S3 트래픽의 NAT 처리 요금 제거 (측정 확인)</td><td>interface endpoint 4개 월 약 $58</td></tr>
-              <tr><td>업로드 ECS 중계 유지</td><td>presigned URL은 API 계약·멱등성·검사 흐름 재설계가 필요하고 10MiB 한도에서 절감액이 작음</td><td>presigned URL</td></tr>
+              <tr><td>NAT 1개</td><td>AZ별 NAT는 고정비 두 배, 한 AZ 장애 시 아웃바운드 단절 위험을 감수</td><td>AZ별 NAT</td></tr>
+              <tr><td>S3 gateway endpoint</td><td>무료로 S3 트래픽의 NAT 처리 요금 제거. 210MB 중 NAT 처리 0.6MB로 확인</td><td>interface endpoint 4개 월 약 $58</td></tr>
             </tbody>
           </table>
         </div>
-        <p style="font-size:14px;color:var(--muted)">
-          상시 운영으로 환산하면 지금 구성 약 $158/월, 가용성 강화 구성(AZ별 NAT·Redis 복제본·Aurora reader) 약 $268/월(정가 추정, 실제 청구 아님).<br>
-          <strong style="color:var(--fg)">한계</strong> — 비용 제약으로 NAT·Redis·Aurora 단일 AZ, 도메인 없이 HTTP 실습(ACM·HTTPS 코드는 준비), SLO는 실습 세션 단위 측정, 다중 인스턴스 캐시 경합은 미실행.
-        </p>
 
-        <h3 class="sub">근거 자료</h3>
+        <details class="more">
+          <summary>자세한 기록 펼치기 <span>제약 · 이전 단계 · 온프레미스 대응 · CI/CD · IaC · 장애 훈련 전체 · 결함 · 비용</span></summary>
+          <div class="more-body">
+            <h4 class="more-h">문제와 제약</h4>
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>실제 제약</th><th>설계에 준 영향</th></tr></thead>
+                <tbody>
+                  <tr><td>공유 AWS 계정, 정리 정책이 태그 없는 리소스·장기 키를 지움</td><td>모든 리소스에 Owner 태그 강제, 사람은 <code>aws login</code> 단기 자격 증명, CI는 OIDC</td></tr>
+                  <tr><td>월 예산 $10</td><td>유지/실습 계층 분리, Aurora 0 ACU 자동 일시정지, NAT 1개, 실습마다 destroy</td></tr>
+                  <tr><td>1인 운영, 하루 몇 시간 실습</td><td>사람의 승인은 운영 배포·인프라 적용에만, 나머지는 자동 판정</td></tr>
+                  <tr><td>실제 운영 트래픽 없음</td><td>SLO는 실습 세션 단위로 정의, 장기 가용성 실적으로 주장하지 않음</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h4 class="more-h">진행 단계</h4>
+            <ol class="steps">
+              <li><strong>온프레미스 기준선 (11-17)</strong><span>nginx·Spring Boot·PostgreSQL·Redis·MinIO를 Compose로 띄우고 비교 기준이 될 시나리오를 만듦</span></li>
+              <li><strong>이전 준비 (11-18 ~ 20)</strong><span>리전·인증·예산·태그 결정, 계층 분리, 원격 state, 비밀값 SSM. 시험 데이터뿐이라 데이터는 옮기지 않기로 결정</span></li>
+              <li><strong>배포 · 계약 비교 (11-20)</strong><span>같은 이미지를 ECS에 배포하고 같은 시나리오를 AWS에서 실행</span></li>
+              <li><strong>운영 검증 (11-20 ~ 24)</strong><span>장애 주입·복구·알람·백업 복원·배포 통제·drift·변경 감시·부하</span></li>
+              <li><strong>비교 · 개선 (11-24)</strong><span>설계 대안 5가지를 정가로 비교하고, 개선 3가지를 같은 조건으로 전후 측정</span></li>
+            </ol>
+
+            <h4 class="more-h">온프레미스 → AWS 대응</h4>
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>역할</th><th>온프레미스</th><th>AWS</th><th>바뀐 점</th></tr></thead>
+                <tbody>
+                  <tr><td>진입점</td><td>nginx</td><td>ALB (2 AZ)</td><td>헤더 규칙으로 staging 분기</td></tr>
+                  <tr><td>앱</td><td>컨테이너 1개</td><td>ECS Fargate 운영 1~4 + staging 1</td><td>rolling 배포·circuit breaker·Auto Scaling</td></tr>
+                  <tr><td>DB</td><td>PostgreSQL 16</td><td>Aurora PostgreSQL 16 Serverless v2</td><td>스키마 그대로, 0 ACU 일시정지</td></tr>
+                  <tr><td>캐시</td><td>Redis 7</td><td>ElastiCache Redis (TLS)</td><td>같은 키 계약</td></tr>
+                  <tr><td>파일</td><td>MinIO</td><td>S3 (버전 관리)</td><td>같은 S3 API, gateway endpoint로 NAT 우회</td></tr>
+                  <tr><td>악성코드 검사</td><td>없음</td><td>GuardDuty → EventBridge → SQS → 앱</td><td>검사 전 다운로드 409, 감염 403</td></tr>
+                  <tr><td>비밀값</td><td><code>.env</code></td><td>SSM SecureString → ECS secrets</td><td>state·환경변수에 평문 없음</td></tr>
+                  <tr><td>배포</td><td>compose up</td><td>GitHub Actions(OIDC) → ECR → staging → 승인 → 운영</td><td>자동 판정·롤백</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h4 class="more-h">CI/CD 파이프라인</h4>
+            <ol class="flow">
+              <li><span>PR<small>test · build · Trivy</small></span></li>
+              <li><span>main 병합<small>OIDC · ECR push · digest 고정</small></span></li>
+              <li><span>staging<small>DB 깨우기 · 배포 · smoke 8단계</small></span></li>
+              <li class="human"><span>승인<small>required reviewer</small></span></li>
+              <li><span>production<small>배포 · smoke · 5xx 확인</small></span></li>
+              <li><span>실패 시 롤백<small>직전 revision + 알림</small></span></li>
+            </ol>
+            <figure class="figure">
+              <a href="../assets/img/aws-migration/c22-actions-pipeline.png" target="_blank" rel="noopener"><img src="../assets/img/aws-migration/c22-actions-pipeline.png" alt="GitHub Actions 배포 파이프라인: test, image, publish, staging, 승인, production" loading="lazy"></a>
+              <figcaption>test → image → publish → staging → 승인 → production</figcaption>
+            </figure>
+
+            <h4 class="more-h">IaC와 drift</h4>
+            <ul>
+              <li><strong>계층</strong> — 유지(dev-data): VPC·S3·Aurora·SSM·ECR·OIDC role·SNS·CloudTrail·예산 / 실습(dev): NAT·ALB·ECS·ElastiCache·Lambda·GuardDuty 검사·SQS·대시보드</li>
+              <li><strong>권한 분리</strong> — PR은 읽기 전용 role로 plan만, main은 저장한 plan을 승인 뒤 apply. apply role은 자기 자신을 고칠 수 없음</li>
+              <li><strong>비밀값</strong> — ephemeral 비밀번호 + write-only 인자로 tfvars·plan·state에 평문 없음</li>
+              <li><strong>drift 시험</strong> — 알람 임계값을 CLI로 60 → 95로 바꾸자 drift 검사가 47초 만에 실패, 같은 run의 승인 apply로 복구. 검사가 못 보는 SG·경로 변경은 CloudTrail로 1분 안에 이메일</li>
+            </ul>
+            <figure class="figure">
+              <a href="../assets/img/aws-migration/c24-terraform-drift.png" target="_blank" rel="noopener"><img src="../assets/img/aws-migration/c24-terraform-drift.png" alt="Terraform drift 검사 실패와 변경 1건, 같은 run의 승인 apply" loading="lazy"></a>
+              <figcaption>drift (dev) 실패와 변경 1건 → 같은 run의 승인 apply</figcaption>
+            </figure>
+
+            <h4 class="more-h">장애 주입 훈련 전체</h4>
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>훈련</th><th>사용자 영향</th><th>감지 · 복구</th></tr></thead>
+                <tbody>
+                  <tr><td>운영 task 강제 중지</td><td>502/503</td><td><code>alb-elb-5xx</code> 약 3분, 자동 복구. 중단 404초 → 92초</td></tr>
+                  <tr><td>task role에서 S3 권한 제거</td><td>업로드 500 6건</td><td>요청 ID로 추적 → 결함 2건 수정</td></tr>
+                  <tr><td>Redis 재부팅 (약 2분)</td><td>없음 (p95 0.43 → 0.65초)</td><td>DB로 우회, 자동</td></tr>
+                  <tr><td>전체 중단 (desired 0, 4분)</td><td>503/502</td><td>처음엔 알람 미발화 → 빈 지표를 0으로 채워 수정</td></tr>
+                  <tr><td>Lambda 실패 주입</td><td>없음 (태그만 누락)</td><td>약 1분 40초에 알람</td></tr>
+                  <tr><td>DB 시점 복원</td><td>—</td><td>RPO 104초 / RTO 15.2분, 행·객체·크기·해시 일치</td></tr>
+                  <tr><td>S3 삭제 복구</td><td>—</td><td>버전 관리로 15초, 같은 해시</td></tr>
+                  <tr><td>악성코드(EICAR) 업로드</td><td>—</td><td>2~4초 안에 격리, 다운로드 403</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h4 class="more-h">그 밖에 찾아 고친 결함</h4>
+            <div>
+              <div class="issue"><h4>S3 권한을 잃으면 “파일 없음(404)”으로 응답</h4><p>장애가 사용자 실수처럼 보였음. <span class="fix">저장소 접근 실패를 503으로 구분.</span></p></div>
+              <div class="issue"><h4>짧은 5xx 폭주를 알람이 놓침</h4><p>지표가 1~2분 늦게 들어와 1개 기간 평가가 비어 있었음. <span class="fix">“3분 중 1번” 평가로 변경.</span></p></div>
+              <div class="issue"><h4>Auto Scaling이 확장 뒤 46분 넘게 축소되지 않음</h4><p>CPU가 1%여도 JVM이 힙을 반환하지 않아 메모리 정책이 축소를 막음. <span class="fix">메모리 정책은 확장 전용으로 바꿔 3 → 1 축소 확인.</span></p></div>
+              <div class="issue"><h4>CI가 코드 기준으로 규칙 2개를 지움</h4><p>로컬 apply 뒤 커밋을 늦게 push함. <span class="fix">"CI가 apply하는 계층은 병합 → CI apply 순서"를 지킴.</span></p></div>
+            </div>
+
+            <h4 class="more-h">비용</h4>
+            <p>쉬는 동안 월 $1 미만, 실습 시간당 약 $0.2~0.3. 상시 운영으로 환산하면 지금 구성 약 $158/월, 가용성 강화 구성(AZ별 NAT·Redis 복제본·Aurora reader) 약 $268/월입니다(정가 추정, 실제 청구 아님). 업로드를 presigned URL로 바꾸는 안은 API 계약·멱등성·검사 흐름을 다시 설계해야 하고 10MiB 한도에서는 절감액이 작아 ECS 중계를 유지했습니다.</p>
+          </div>
+        </details>
+
+        <h3 class="sub">한계와 근거</h3>
+        <p class="note">비용 제약으로 NAT·Redis·Aurora는 단일 AZ, 도메인 없이 HTTP 실습(ACM·HTTPS 코드는 준비), SLO는 실습 세션 단위 측정, 다중 인스턴스 캐시 경합은 미실행입니다.</p>
         <div class="doc-links">
           <a class="doc-link" href="https://github.com/a4527/AWS-MIGRATION" target="_blank" rel="noopener">
             <em>GitHub</em><strong>소스 저장소</strong>

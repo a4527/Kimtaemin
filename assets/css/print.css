@@ -79,6 +79,11 @@
   .case h4 { font-size: 9.5pt; }
   .case dl { font-size: 8.5pt; gap: 2px; }
   .case .figure, .fig-grid { display: none; }
+  .more { display: none; }   /* 접힌 자세한 기록은 PDF에서 뺀다 */
+  .ba { gap: 6px; }
+  .ba-item { padding: 6px 8px; break-inside: avoid; }
+  .ba-change b { font-size: 13pt; }
+  .pj .ba-note, .pj .ba-label { font-size: 8pt; }
   .steps li { font-size: 9pt; }
   .steps li + li { margin-top: 4px; }
   .pj ul, .table { font-size: 9pt; }
