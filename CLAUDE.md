@@ -6,7 +6,7 @@
 클라우드 엔지니어·DevOps 지원용 이력서와 포트폴리오 사이트. 이력서, 프로젝트 상세, PDF 만들기를 한 사이트에서 한다.
 
 - 저장소: https://github.com/a4527/Kimtaemin → GitHub Pages `https://a4527.github.io/Kimtaemin/` (main, `/` root)
-- 지금 디자인: chanhoan.github.io/resume 느낌의 1단 레이아웃(머리말 "이름 | 직무." + 한 줄 소개 + Contact·Channel, 섹션 제목은 작은 파란 영어 라벨(INFO·HOW I WORK·PROJECTS·SKILLS·EXPERIENCE, `#2557d6`) + 한국어 제목. 기본 정보는 칸 카드, 일하는 방식은 카드 3장) + 썸네일 카드·모달, 강조색 남색 `#1b2f55`
+- 지금 디자인: chanhoan.github.io/resume 느낌의 1단 레이아웃(머리말 "이름 | 직무." + 한 줄 소개 + Contact·Channel, 섹션 제목은 작은 파란 영어 라벨(INFO·HOW I WORK·PROJECTS·SKILLS·EXPERIENCE, `#2c4d9b`) + 한국어 제목. 기본 정보는 칸 카드, 일하는 방식은 카드 3장) + 썸네일 카드·모달, 강조색 남색 `#1b2f55`
 - 참고한 스타일: heoyeon12.github.io/resume, jeongchanmin.vercel.app, chanhoan.github.io/resume, parksehyn.github.io — 깔끔한 그리드, 미니멀
 - 빌드 없는 정적 HTML/CSS/JS. 경로는 모두 상대 경로(하위 경로 `/Kimtaemin/`에서 동작해야 함)
 
