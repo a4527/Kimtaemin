@@ -64,7 +64,23 @@
   .pj + .pj { break-before: page; }      /* 프로젝트마다 새 페이지 */
   .pj h2 { font-size: 16pt; }
   .pj .lead { font-size: 10pt; }
-  .pj h3.sub { margin-top: 14px; font-size: 8pt; }
+  .pj h3.sub { margin-top: 14px; font-size: 11pt; }
+  .pj-head { background: none; border: 0; border-bottom: 1px solid #ccc; border-radius: 0; padding: 0 0 8px; }
+  .pj-head::before { font-size: 8pt; margin-bottom: 2px; }
+  .pj > * + * { margin-top: 8px; }
+  .pj p, .pj .note { font-size: 9pt; }
+  .stats { grid-template-columns: repeat(6, 1fr); }
+  .stat { padding: 4px 6px; }
+  .stat b { font-size: 10pt; }
+  .stat span { font-size: 7.5pt; }
+  .flow span { padding: 2px 6px; font-size: 8pt; }
+  .flow small { font-size: 7pt; }
+  .case { padding: 8px 10px; break-inside: avoid; }
+  .case h4 { font-size: 9.5pt; }
+  .case dl { font-size: 8.5pt; gap: 2px; }
+  .case .figure, .fig-grid { display: none; }
+  .steps li { font-size: 9pt; }
+  .steps li + li { margin-top: 4px; }
   .pj ul, .table { font-size: 9pt; }
   .table th, .table td { padding: 5px 6px; }
   .doc-link { padding: 6px 10px; }

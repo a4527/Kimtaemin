@@ -13,18 +13,44 @@ document.querySelectorAll('[data-year]').forEach((el) => {
   el.textContent = new Date().getFullYear();
 });
 
-// 목차(프로젝트 페이지 · 메인 왼쪽)에 지금 보고 있는 위치를 표시
-const tocLinks = document.querySelectorAll('.pj-toc a[href^="#"], .side-nav a[href^="#"]');
-if (tocLinks.length && 'IntersectionObserver' in window) {
-  const byId = new Map([...tocLinks].map((a) => [a.getAttribute('href').slice(1), a]));
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((e) => {
-      if (!e.isIntersecting) return;
-      tocLinks.forEach((a) => a.classList.remove('active'));
-      byId.get(e.target.id)?.classList.add('active');
+// 프로젝트 페이지 목차: 프로젝트마다 소제목 목록을 만들고, 지금 보는 프로젝트의 것만 펼친다
+const toc = document.querySelector('.pj-toc');
+if (toc) {
+  const pjLinks = [...toc.querySelectorAll(':scope > a[href^="#"]')];
+  const subLinks = [];
+  const subOf = new Map();
+  pjLinks.forEach((link) => {
+    const pj = document.getElementById(link.getAttribute('href').slice(1));
+    const heads = pj ? pj.querySelectorAll('h3.sub') : [];
+    if (heads.length < 2) return;
+    const sub = document.createElement('div');
+    sub.className = 'toc-sub';
+    heads.forEach((h, i) => {
+      if (!h.id) h.id = `${pj.id}-${i + 1}`;
+      const a = document.createElement('a');
+      a.href = `#${h.id}`;
+      a.textContent = h.textContent;
+      sub.append(a);
+      subLinks.push(a);
     });
-  }, { rootMargin: '-30% 0px -60% 0px' });
-  byId.forEach((_, id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+    link.after(sub);
+    subOf.set(pj.id, sub);
+  });
+
+  if ('IntersectionObserver' in window) {
+    const watch = (links, onActive) => {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          links.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === `#${e.target.id}`));
+          onActive?.(e.target.id);
+        });
+      }, { rootMargin: '-25% 0px -65% 0px' });
+      links.forEach((a) => { const el = document.getElementById(a.getAttribute('href').slice(1)); if (el) io.observe(el); });
+    };
+    watch(pjLinks, (id) => subOf.forEach((sub, key) => sub.classList.toggle('open', key === id)));
+    watch(subLinks);
+  }
 }
 
 // 메인: 프로젝트 "자세히 보기" → 카드 안 .detail 내용을 모달에 복사해 연다

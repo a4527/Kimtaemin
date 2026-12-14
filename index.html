@@ -91,16 +91,27 @@
         <div class="detail" id="d-govlens">
           <p class="kicker">팀 2026.08 – 2026.11 · 개인 고도화 2026.11 – 2026.12</p>
           <h3>Govlens — AWS·Terraform 거버넌스 평가와 승인형 조치 플랫폼</h3>
-          <p>사내 정책·ISMS-P 기준으로 Terraform 코드와 실제 AWS 상태를 함께 평가하고, Finding → Terraform 조치 PR → plan → 사람 승인 → GitHub Actions apply → 재평가까지 하나의 폐루프로 잇는 고객 계정 배포형 플랫폼입니다.</p>
-          <p>팀 기간에는 Platform/Backend 담당으로 서버리스 기반과 배포 스택을 맡았고, 이후 개인 계정에 다시 구성해 라이브 검증과 관측까지 혼자 마무리했습니다.</p>
+          <p>사내 정책·ISMS-P 기준으로 Terraform 코드와 실제 AWS 상태를 함께 평가하고, 위반을 Terraform PR로 고쳐 <strong>사람이 승인한 plan만 apply</strong>한 뒤 자동으로 다시 평가하는 고객 계정 배포형 서버리스 플랫폼입니다.</p>
+          <p>팀 기간에는 Platform/Backend 담당으로 서버리스 기반과 배포 스택을 맡았고, 1인 전환 후 개인 계정에 다시 구성해 라이브 검증·배포 통제·관측까지 혼자 마무리했습니다.</p>
           <figure class="d-figure"><a href="assets/img/govlens/architecture.svg" target="_blank" rel="noopener" title="원본 크기로 보기"><img src="assets/img/govlens/architecture.svg" alt="Govlens 구조도" loading="lazy"></a><figcaption>그림을 누르면 원본 크기로 열립니다</figcaption></figure>
+          <div class="stats d-stats no-print">
+            <div class="stat"><b>126/126</b><span>폐루프 라이브 E2E 평가 좌표</span></div>
+            <div class="stat"><b>56.76 → 78.38</b><span>AI 조치 배포 후 준비도</span></div>
+            <div class="stat"><b>0건</b><span>AI가 위반을 통과로 본 경우</span></div>
+            <div class="stat"><b>2,135</b><span>자동 테스트</span></div>
+            <div class="stat"><b>16</b><span>운영 알람 (DLQ·대기·오류·throttle)</span></div>
+            <div class="stat"><b>ADR 31</b><span>설계 결정 기록 (+ DEC 9)</span></div>
+          </div>
+          <h4 class="d-h no-print">핵심 설계와 한 일</h4>
           <ul class="points">
-            <li>API Gateway·Cognito + Lambda + SQS(DLQ)·EventBridge + DynamoDB·S3 서버리스 구조를 CloudFormation으로 배포</li>
-            <li>AI(Bedrock)는 승인된 규칙 안에서 판정·근거만 고르고, 권한·스키마·근거 검증·Coverage 계산은 코드가 결정</li>
-            <li>승인된 commit·plan hash를 다시 검증한 뒤 GitHub Actions(OIDC) apply를 실행하고 run 결과를 대조</li>
-            <li>sandbox 라이브 E2E로 조치 PR부터 apply·자동 재평가(126/126)까지 완주, 테스트 약 2,000개 통과</li>
-            <li>개인 계정에서 기반 스택은 유지·평가 대상 workload는 매일 삭제해 비용 관리, 구조화 로그·알람·지표·추적 구현</li>
+            <li>팀 기간 Platform/Backend로 API Gateway·Cognito·Lambda·SQS·DynamoDB·S3 기반과 CloudFormation 스택을 구성, 1인 전환 후 개인 계정에 재구성</li>
+            <li>사실은 코드가, 정책 해석만 AI(Bedrock)가 판정 — 모든 측정에서 AI가 위반을 통과로 본 경우 0건</li>
+            <li>승인한 plan과 적용하는 plan이 같은지 plan_hash·state lineage로 다시 확인한 뒤 GitHub Actions(OIDC) apply — 사람 승인 없는 변경 경로 없음</li>
+            <li>sandbox에서 AI 조치 PR → 승인 → apply → 자동 재평가 완주(126/126, 준비도 56.76 → 78.38), 자동 테스트 2,135개</li>
+            <li>로그·EMF 지표·X-Ray·알람 16개로 2주치 데이터를 분석해 API 응답 3~4초 → 0.03~0.41초 등 결함 18건 수정</li>
           </ul>
+          <h4 class="d-h no-print">대표 사례 — 모든 API가 3~4초 걸렸다</h4>
+          <p class="d-case no-print">대시보드에서 응답 지연 발견 → Logs Insights로 세어 보니 모든 route의 p50이 3.6–4.4초(공통 경로 문제) → X-Ray에서 DB 호출 앞에 2.6초짜리 빈 구간 → 원인은 요청마다 boto3 client 31개를 새로 만드는 코드 → 실행 환경마다 한 번만 만들도록 고치고 같은 쿼리로 다시 재니 <strong>p50 0.03–0.41초</strong>.</p>
           <div class="d-actions no-print">
             <a class="dbtn" href="https://github.com/a4527/GOVLENS-SERVICE" target="_blank" rel="noopener">GitHub 저장소 ↗</a>
             <a class="dbtn ghost" href="projects/#govlens">상세 기록 →</a>

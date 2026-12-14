@@ -14,7 +14,7 @@
 | 파일 | 역할 |
 | --- | --- |
 | `index.html` | 이력서. 위쪽 고정 헤더(이력서·프로젝트·PDF 저장, 프로젝트 페이지와 같음) + 1단: 머리말(이름·한 줄 소개·Contact·Channel·사진) → Info(희망 직무·학력·교육·어학·자격) → 저는 이렇게 일합니다(3개) → 프로젝트 카드 3개 → 기술(5개 분야 칩) → 이런 일도 해 보았습니다(경험). 카드의 "자세히 보기"는 카드 안 `.detail`을 모달로 띄움(PDF에서는 `.detail`의 요점 목록을 바로 인쇄) |
-| `projects/index.html` | 전체 프로젝트 5개 상세(왼쪽 고정 목차): Govlens, 증강 알까기, harness, AWS 마이그레이션, PLOG. 메인의 "상세 보기"는 `projects/#id`로 연결 |
+| `projects/index.html` | 전체 프로젝트 5개 상세(왼쪽 고정 목차): Govlens, 증강 알까기, harness, AWS 마이그레이션, PLOG. 메인의 "상세 보기"는 `projects/#id`로 연결. 프로젝트마다 `header.pj-head` 상자(PROJECT 0N 번호는 CSS counter)로 시작하고, 목차의 소제목 목록은 `h3.sub`에서 main.js가 자동으로 만들어 보는 프로젝트 것만 펼침 |
 | `assets/css/style.css` | 화면: 섹션 = 라벨 열 + 내용 열 2열 그리드 |
 | `assets/css/print.css` | PDF(A4 인쇄). 프로젝트 페이지는 프로젝트마다 새 페이지 |
 | `assets/js/main.js` | PDF 저장 버튼(window.print), 목차 현재 위치 표시, 프로젝트 상세 모달 |

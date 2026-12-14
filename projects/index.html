@@ -38,57 +38,314 @@
       <a href="#plog">PLOG</a>
     </aside>
 
-    <div>
+    <div class="pj-list">
       <!-- ================= 1. Govlens ================= -->
       <article class="pj" id="govlens">
-        <div>
+        <header class="pj-head">
           <p class="pj-kicker">팀 · 2026.08 – 2026.11 / 개인 고도화 · 2026.11 – 2026.12</p>
           <h2>Govlens — AWS·Terraform 거버넌스 평가와 승인형 조치 플랫폼</h2>
-        </div>
-        <p class="lead">
-          사내 정책·ISMS-P 기준으로 Terraform 코드와 실제 AWS 상태를 함께 평가하고,
-          Finding → Terraform 조치 PR → plan → 사람 승인 → GitHub Actions apply → 재평가까지 하나의 폐루프로 잇는 고객 계정 배포형 플랫폼입니다.
-          AI는 승인된 규칙 범위 안에서만 판단하고, 사람 승인 없이는 어떤 인프라도 바뀌지 않도록 설계했습니다.
-        </p>
-        <div class="tags">
-          <span class="tag">AWS Lambda</span><span class="tag">API Gateway</span><span class="tag">Cognito</span><span class="tag">SQS · EventBridge</span>
-          <span class="tag">DynamoDB</span><span class="tag">S3</span><span class="tag">Amazon Bedrock</span><span class="tag">CloudFormation</span>
-          <span class="tag">Terraform</span><span class="tag">GitHub Actions (OIDC)</span><span class="tag">React</span><span class="tag">Python</span>
-        </div>
-
-        <figure class="figure">
-          <img src="../assets/img/govlens/architecture.svg" alt="Govlens 구조: Edge·Identity, API와 비동기 워크플로, AI와 Policy Context Tool, 상태 저장소, 배포 연동과 고객 워크로드" loading="lazy">
-          <figcaption>목표 구조 · 번호 배지는 폐루프 단계(평가 → 조치 → 배포 → 재평가), ◇ 표시는 계획 중인 연결</figcaption>
-        </figure>
-
-        <h3 class="sub">설계 원칙</h3>
-        <ul>
-          <li><strong>사실은 코드가, 판단만 모델이</strong> — 권한·범위·스키마·근거 검증·Coverage 계산은 결정적 코드가 하고, 모델은 판정·점수·근거 선택만 함</li>
-          <li><strong>승인이 곧 실행은 아님</strong> — Worker가 승인된 <code>commit_sha</code>·<code>plan_hash</code>를 다시 검증한 뒤 apply를 dispatch하고, 완료 이벤트는 신호로만 받아 <code>run_id</code>로 실행 결과를 다시 대조</li>
-          <li><strong>고객 계정 접근은 두 가지뿐</strong> — 읽기 전용 Resource Tool과, 승인된 GitHub Actions apply</li>
-          <li><strong>비동기 안정성</strong> — 요청 시 Job과 Outbox를 함께 저장하고 큐 전송 실패는 1분마다 재전송, 역할별 큐에 DLQ(3회 실패)</li>
-        </ul>
-
-        <h3 class="sub">검증 결과</h3>
-        <div class="table-wrap">
-          <table class="table">
-            <thead><tr><th>항목</th><th>결과</th></tr></thead>
-            <tbody>
-              <tr><td>폐루프 라이브 E2E</td><td>sandbox에서 조치 PR → 실제 apply → 자동 재평가까지 완주, 평가 좌표 126/126 처리 · S3 공개 차단 위반 4/4 PASS로 해소</td></tr>
-              <tr><td>AI 판정 일관성</td><td>EC2·RDS·ALB Golden 27개 좌표를 승인 모델로 5회씩 반복 검증</td></tr>
-              <tr><td>점수 경계 실측</td><td>라이브 24 Case × 5회 — 코드 판정 14/14, 모델 판정 9/10 → 근거 보강 후 10/10</td></tr>
-              <tr><td>테스트</td><td>unit 1,595 · contract 248 · integration 23 · security 119 통과, gitleaks 이력 검사</td></tr>
-            </tbody>
-          </table>
-        </div>
+          <p class="lead">
+            사내 보안 정책과 ISMS-P 기준으로 Terraform 코드·실제 AWS 상태·둘의 차이(Drift)를 같은 단위로 평가하고,
+            위반을 Terraform PR로 고쳐 <strong>사람이 승인한 plan만 apply</strong>한 뒤 자동으로 다시 평가하는 고객 계정 배포형 서버리스 플랫폼입니다.
+            판정의 사실 부분은 코드가, 정책 문장의 해석만 생성형 AI가 맡습니다.
+          </p>
+          <div class="tags">
+            <span class="tag">AWS Lambda</span><span class="tag">API Gateway</span><span class="tag">Cognito</span><span class="tag">SQS · EventBridge</span>
+            <span class="tag">DynamoDB</span><span class="tag">S3</span><span class="tag">Amazon Bedrock</span><span class="tag">CloudFormation</span>
+            <span class="tag">Terraform</span><span class="tag">GitHub Actions (OIDC)</span><span class="tag">CloudWatch · X-Ray</span><span class="tag">Python</span>
+          </div>
+        </header>
 
         <h3 class="sub">맡은 일</h3>
         <ul>
           <li><strong>팀 기간 · Platform/Backend</strong> — 4개 역할(Platform/Backend · Policy · AI Evaluation · Remediation/Deployment) 중 플랫폼을 맡아 API Gateway·Cognito·Lambda·SQS·DynamoDB·S3 기반과 CloudFormation 배포 스택을 구성</li>
-          <li><strong>개인 고도화</strong> — 팀 계정을 쓸 수 없게 되자 개인 AWS 계정 하나에 플랫폼·고객 환경을 다시 구성하고, 기반 스택은 유지·평가 대상 workload는 매일 삭제해 비용 관리</li>
-          <li>폐루프 라이브 E2E를 직접 완주하고, 구조화 로그·CloudWatch 알람·지표·API → Worker 추적까지 관측을 구현</li>
-          <li>개인 전환 시 브랜치·CI 규칙과 문서 구조를 다시 짜고, 결정 기록(DEC·ADR)으로 변경 이유를 남김</li>
+          <li><strong>1인 전환 (2026-11-23)</strong> — 팀 계정을 쓸 수 없게 되자 빈 계정에서 스크립트 하나로 다시 세우는 bootstrap을 만들어 개인 계정에 플랫폼·고객 환경을 재구성하고, 브랜치·CI 규칙과 문서 구조를 다시 짬</li>
+          <li><strong>라이브 검증</strong> — sandbox에서 평가 → AI 조치 PR → 승인 → apply → 자동 재평가 폐루프를 직접 완주하고, 판정 품질을 다시 측정해 모델을 재선정</li>
+          <li><strong>운영성</strong> — 구조화 로그·EMF 지표·X-Ray 추적·알람 16개·대시보드를 만들고, 2주치 관측 데이터로 문제를 찾아 고침</li>
+          <li><strong>기록</strong> — 결정 기록 ADR 31 · DEC 9, 작업 목록에서 "코드·테스트 완료"와 "실제 환경 확인"을 다른 상태로 관리</li>
         </ul>
+
+        <h3 class="sub">문제와 제약</h3>
+        <p>
+          보안 정책은 문서(사내 규정·ISMS-P)로, 인프라는 Terraform 코드로, 실제 상태는 AWS에 있습니다. 셋이 어긋나도 보통 사람이 눈으로 대조하고,
+          AWS Config·Security Hub는 실제 상태만 볼 뿐 사내 정책 문장과 IaC 수정까지 잇지 않습니다. Govlens는 세 관점을 같은 리소스 × Rule 단위로 평가하고,
+          위반을 Terraform 변경으로 되돌리는 폐루프를 목표로 했습니다.
+        </p>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>제약</th><th>설계에 준 영향</th></tr></thead>
+            <tbody>
+              <tr><td>고객 정책·인프라 정보가 밖으로 나가면 안 됨</td><td>플랫폼을 고객 계정에 배포, 고객 AWS는 읽기 전용 Role 하나로만 접근</td></tr>
+              <tr><td>생성형 AI의 판단을 그대로 믿을 수 없음</td><td>사실은 코드가, 해석만 AI가. 적용 Rule·Severity는 사람이 승인한 것만</td></tr>
+              <tr><td>인프라 변경 책임은 사람에게</td><td>승인 없는 apply 경로 자체를 만들지 않음</td></tr>
+              <tr><td>개인 AWS 계정 하나, 비용 최소</td><td>서버리스만 사용. 플랫폼은 유지하고 평가 대상 workload는 매일 삭제·복원</td></tr>
+              <tr><td>4인 팀 → 1인 운영</td><td>main + 작업 브랜치 PR, 문서 책임 표·작업 목록 재편</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="sub">구조</h3>
+        <figure class="figure">
+          <img src="../assets/img/govlens/architecture.svg" alt="Govlens 구조: Edge·Identity, API와 비동기 워크플로, AI와 Policy Context Tool, 상태 저장소, 배포 연동과 고객 워크로드" loading="lazy">
+          <figcaption>플랫폼 전체가 고객 AWS 계정에 설치됩니다. 상시 서버 없이 요청과 큐 메시지가 올 때만 Lambda가 돕니다. 번호 배지는 폐루프 단계</figcaption>
+        </figure>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>역할</th><th>AWS 구성</th><th>이유</th></tr></thead>
+            <tbody>
+              <tr><td>콘솔 · 인증</td><td>CloudFront + S3 SPA, Cognito(Admin·User) + Pre-Token Lambda</td><td>서버 없이 호스팅, 고객 범위를 토큰 claim으로 고정</td></tr>
+              <tr><td>API</td><td>API Gateway HTTP API(라우트 33개) → API Lambda</td><td>REST API보다 싸고 단순</td></tr>
+              <tr><td>비동기 실행</td><td>SQS 작업 큐 4 + DLQ 4, Worker Lambda 4종(평가·조치·배포·정책 추출)</td><td>오래 걸리는 AI·GitHub 작업을 API 응답과 분리, 재시도 내장</td></tr>
+              <tr><td>전송 보장</td><td>Outbox + Sweeper Lambda(1분)</td><td>Job 저장과 큐 전송 사이에서 실패해도 작업을 잃지 않음</td></tr>
+              <tr><td>상태 · 근거</td><td>DynamoDB(조건부 쓰기), S3 내용 주소(sha256) 저장소</td><td>쉬는 동안 비용 0에 가깝고, 근거가 바뀌지 않음을 digest로 보장</td></tr>
+              <tr><td>고객 접근 · 적용</td><td>읽기 전용 Role, GitHub App 토큰, 고객 저장소 GitHub Actions(OIDC) + 보호 Environment</td><td>플랫폼에는 쓰기 권한이 없고, 변경은 고객 파이프라인에서 사람 승인 뒤</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="sub">기술 선택과 버린 대안</h3>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>영역</th><th>선택</th><th>이유</th><th>버린 대안</th></tr></thead>
+            <tbody>
+              <tr><td>워크플로 실행</td><td>Lambda + SQS 재개형 Worker</td><td>재시도·DLQ 내장, 단계가 짧고 직선적</td><td>Step Functions(상태 이중 관리), 상시 컨테이너(고정비)</td></tr>
+              <tr><td>저장</td><td>DynamoDB + S3</td><td>요청 단위 과금, 바뀌지 않는 근거</td><td>RDS(상시 비용)</td></tr>
+              <tr><td>정책 지식</td><td>승인된 Rule을 문맥에 직접</td><td>근거를 원문 위치까지 추적해야 함. Rule 125개 ≈ 3.1만 자라 문맥에 들어감</td><td>RAG·Vector DB(검색 누락을 검증하기 어려움)</td></tr>
+              <tr><td>IaC</td><td>플랫폼 CloudFormation, 고객 Terraform</td><td>플랫폼은 AWS 네이티브로 설치, 고객 도구는 강요하지 않음</td><td>전부 Terraform</td></tr>
+              <tr><td>CI/CD</td><td>GitHub Actions + OIDC + Environment 승인</td><td>장기 키 없음, 승인 기록이 PR과 같은 곳에 남음</td><td>CodePipeline, ArgoCD(쿠버네티스용)</td></tr>
+              <tr><td>모델</td><td>역할별 모델, 측정으로 선정</td><td>평가·대화·조치·추출의 요구가 다름</td><td>단일 모델</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="sub">결정을 바꾼 기록</h3>
+        <p>결정을 뒤집을 때도 기존 ADR을 고쳐 쓰지 않고, 후속 결정으로 대체 관계를 남겼습니다.</p>
+        <div>
+          <div class="issue">
+            <h4>External ID — 넣었다가 뺐다</h4>
+            <p>교차 계정 접근에 External ID를 두었지만, 고객 계정 배포형에서는 호출자가 Role ARN을 고를 수 없어 막을 위협(confused deputy)이 없고 비밀값 관리만 늘었습니다.
+              <span class="fix">후속 결정으로 제거해 Secret 하나와 계정 간 전달 단계가 사라졌습니다.</span></p>
+          </div>
+          <div class="issue">
+            <h4>LangGraph — 검토했지만 쓰지 않았다</h4>
+            <p>조치 Worker에 넣는 제안을 비교했지만 검증 단계가 직선적이라 그래프가 주는 이점이 없고, 상태를 DynamoDB와 그래프에 이중으로 두게 됩니다.
+              <span class="fix">일반 Python을 유지했습니다.</span></p>
+          </div>
+          <div class="issue">
+            <h4>점수 — 연속 점수에서 판정의 재진술로</h4>
+            <p>0–100 연속 점수로 신뢰도를 올리려 했으나 측정해 보니 점수가 판정과 따로 움직였습니다.
+              <span class="fix">"사실·해석·모름"으로 경계를 다시 긋고 점수는 PASS 100 / FAIL 0으로 바꿨습니다.</span></p>
+          </div>
+        </div>
+
+        <h3 class="sub">폐루프 실제 실행</h3>
+        <p>2026-11-30 ~ 12-01, 의도적으로 위반을 넣은 고객 저장소로 sandbox 계정에서 전체 흐름을 실제로 돌렸습니다.</p>
+        <ol class="steps">
+          <li><strong>위반 기준선</strong><span>고객 Terraform에 S3 공개 차단 네 플래그를 <code>false</code>로 둔 의도된 위반</span></li>
+          <li><strong>평가</strong><span>ISMS-P 기준선으로 평가 좌표 126개 처리, 공개 차단 위반 Finding</span></li>
+          <li><strong>AI 조치 PR</strong><span>조치 Worker(Claude Sonnet)가 <code>main.tf</code>의 네 플래그만 바꾸는 PR 생성. 첫 시도는 모델 출력이 4,096 토큰에서 잘려 실패 → 상한 8,192로 고쳐 성공</span></li>
+          <li><strong>plan · 승인</strong><span>사람이 PR 병합 → plan 0 add · 1 change · 0 destroy → Govlens 승인 + 고객 Environment 승인</span></li>
+          <li><strong>apply · 완료 검증</strong><span>apply 후 EventBridge 완료 Event → 플랫폼이 GitHub run을 다시 조회해 같은 배포·commit·plan hash인지 대조(VERIFIED)</span></li>
+          <li><strong>자동 재평가</strong><span>126개 좌표를 다시 평가해 공개 차단 4/4 PASS, 준비도 56.76 → 78.38</span></li>
+        </ol>
+        <div class="fig-grid">
+          <figure class="figure">
+            <a href="../assets/img/govlens/remediation-pr.png" target="_blank" rel="noopener"><img src="../assets/img/govlens/remediation-pr.png" alt="AI가 연 조치 PR: S3 공개 차단 네 플래그를 false에서 true로 바꾼 diff" loading="lazy"></a>
+            <figcaption>AI가 연 조치 PR — 공개 차단 네 플래그만 false → true</figcaption>
+          </figure>
+          <figure class="figure">
+            <a href="../assets/img/govlens/deploy-compare.png" target="_blank" rel="noopener"><img src="../assets/img/govlens/deploy-compare.png" alt="Govlens 콘솔 배포 후 검증 비교: 상태 VERIFIED, 준비도 56.76점에서 78.38점" loading="lazy"></a>
+            <figcaption>배포 후 검증 비교 — 상태 VERIFIED, 준비도 56.76 → 78.38</figcaption>
+          </figure>
+        </div>
+
+        <h3 class="sub">CI/CD와 배포 통제</h3>
+        <p>
+          파이프라인은 둘입니다. 둘 다 <strong>자동으로 시작하되, AWS를 바꾸는 순간에는 사람이 승인하고, 승인한 것과 실제로 적용하는 것이 같은지 기계가 다시 확인한다</strong>는 원칙을 따릅니다.
+          색칠한 칸이 사람이 하는 일입니다.
+        </p>
+        <p class="flow-label">플랫폼 파이프라인 · Govlens 자체 배포</p>
+        <ol class="flow">
+          <li><span>PR<small>브랜치 이름 규칙</small></span></li>
+          <li><span>검사 6종<small>lint·테스트·cfn·비밀값·재현 빌드</small></span></li>
+          <li><span>main 병합<small>경로 필터로 자동 시작</small></span></li>
+          <li><span>산출물 고정<small>commit별 ZIP, 덮어쓰기 금지</small></span></li>
+          <li class="human"><span>승인 ①<small>무엇을 배포할지</small></span></li>
+          <li class="human"><span>승인 ②<small>어디에 배포할지</small></span></li>
+          <li><span>CloudFormation<small>OIDC sub·ZIP 해시 재검증</small></span></li>
+        </ol>
+        <p class="flow-label">고객 workload 파이프라인 · AI 조치 적용</p>
+        <ol class="flow">
+          <li><span>AI 조치 PR<small>GitHub App 토큰</small></span></li>
+          <li class="human"><span>PR 병합<small>사람 리뷰</small></span></li>
+          <li><span>terraform plan<small>plan 저장 + plan_hash</small></span></li>
+          <li class="human"><span>승인 ③<small>Govlens</small></span></li>
+          <li class="human"><span>승인 ④<small>고객 Environment</small></span></li>
+          <li><span>terraform apply<small>hash·lineage 재검증</small></span></li>
+          <li><span>자동 재평가<small>완료 Event → run 대조</small></span></li>
+        </ol>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>장치</th><th>막는 것</th></tr></thead>
+            <tbody>
+              <tr><td>저장된 plan만 apply</td><td>apply 시점에 다시 계획하며 내용이 바뀌는 것</td></tr>
+              <tr><td>canonical plan_hash</td><td>사람이 본 plan과 다른 plan 적용 (변경 필드만 정렬해 SHA-256, 플랫폼과 고객이 같은 규칙)</td></tr>
+              <tr><td>state lineage · serial</td><td>plan과 apply 사이에 다른 apply나 state 재생성이 끼어드는 것</td></tr>
+              <tr><td>commit별 ZIP 한 번만 업로드</td><td>승인한 뒤 산출물을 바꿔치기하는 것 (<code>--if-none-match "*"</code>, 해시 재확인)</td></tr>
+              <tr><td>OIDC sub 선대조</td><td>trust가 맞지 않는 배포를 AWS 호출 전에 멈춤</td></tr>
+              <tr><td>Action SHA 고정 · 최소 권한</td><td>태그 변조, 과한 토큰 권한 (job 기본 <code>contents: read</code>)</td></tr>
+              <tr><td>삭제·교체 감지</td><td>AI 조치가 리소스를 지우는 것 — plan에 있으면 수동 검토로 멈춤</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <strong>신뢰를 만드는 스택은 사람이 배포합니다.</strong> OIDC Provider·배포 Role이 든 bootstrap 스택은 파이프라인 밖에서 관리자가 한 번 배포합니다.
+          파이프라인이 자기 권한을 고칠 수 있으면 스스로 권한을 넓힐 수 있기 때문입니다.
+        </p>
+        <div class="stats">
+          <div class="stat"><b>50</b><span>병합된 PR (1인 전환 이후)</span></div>
+          <div class="stat"><b>74/74</b><span>비밀값 검사 통과</span></div>
+          <div class="stat"><b>2회</b><span>규칙 위반 PR 차단</span></div>
+          <div class="stat"><b>9/9</b><span>플랫폼 배포 성공</span></div>
+          <div class="stat"><b>3/4</b><span>main 자동 배포 (첫 실패 원인 수정)</span></div>
+          <div class="stat"><b>5/5</b><span>고객 apply, 모두 승인 후</span></div>
+        </div>
+        <figure class="figure">
+          <a href="../assets/img/govlens/deploy-on-main.png" target="_blank" rel="noopener"><img src="../assets/img/govlens/deploy-on-main.png" alt="GitHub Actions deploy-on-main 실행: prepare-artifact와 deploy 성공, platform-deploy와 platform-artifact 두 Environment 승인 기록" loading="lazy"></a>
+          <figcaption>main 병합 → 자동 배포 — 산출물 준비 → 두 Environment 승인 → 배포 성공</figcaption>
+        </figure>
+
+        <h3 class="sub">관측과 장애 분석</h3>
+        <p>플랫폼에는 "작업 하나를 <code>job_id</code>로 끝까지 따라갈 수 있는가"와 "멈추거나 실패한 작업을 사람이 알게 되는가"에 필요한 것만 켰습니다.</p>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>구성</th><th>내용</th></tr></thead>
+            <tbody>
+              <tr><td>로그</td><td>Lambda 8개가 JSON 한 줄, 상관 키 <code>job_id</code>·<code>trace_id</code>. 프롬프트·정책 원문은 남기지 않음(테스트로 고정)</td></tr>
+              <tr><td>지표</td><td>서비스 기본 지표 + EMF로 AI 호출·토큰·지연, 판정 분포, 재배달 수</td></tr>
+              <tr><td>추적</td><td>X-Ray로 API → SQS → Worker 연결, Bedrock·GitHub·DynamoDB 구간별 시간</td></tr>
+              <tr><td>알람</td><td>16개 → SNS: DLQ 깊이, 가장 오래된 메시지, Lambda Errors·Throttles</td></tr>
+              <tr><td>쓰지 않은 것</td><td>Bedrock 호출 로깅(모델 입력 전체가 저장됨), Lambda Insights(Layer 추가), API Gateway 액세스 로그(API Lambda가 같은 정보를 남김)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>대시보드를 만든 뒤 2주치 데이터를 <strong>대시보드 → Logs Insights → X-Ray → 설정·코드</strong> 순서로 훑어 아래 문제를 찾았습니다.</p>
+
+        <div class="case">
+          <h4>모든 API 요청이 3~4초 걸렸다 <span class="case-result">p50 0.03–0.41초로</span></h4>
+          <dl>
+            <div><dt>발견</dt><dd>대시보드에서 API 응답 시간 최대 12.35초. 콘솔에서 목록 하나 여는 데도 느림</dd></div>
+            <div><dt>추적</dt><dd>Logs Insights로 route별 p50을 세니 441건 모든 route가 3.6–4.4초 → 특정 기능이 아닌 공통 경로 문제. X-Ray에서 3.27초 요청의 DynamoDB 호출은 끝의 0.6초뿐, 앞 2.6초는 하위 구간이 없는 빈 시간</dd></div>
+            <div><dt>원인</dt><dd>요청마다 처리기를 새로 만들며 boto3 client 31개·resource 16개를 생성. 128MB Lambda는 CPU가 약 1/14이라 약 3초가 됨</dd></div>
+            <div><dt>결과</dt><dd>실행 환경마다 한 번 만들어 재사용(PR #64), 같은 쿼리로 다시 재니 p50 0.03–0.41초. 새 실행 환경의 첫 요청은 여전히 7–8초로 남은 과제</dd></div>
+          </dl>
+          <figure class="figure">
+            <a href="../assets/img/govlens/api-trace-before.png" target="_blank" rel="noopener"><img src="../assets/img/govlens/api-trace-before.png" alt="X-Ray 트레이스: 3.27초 요청에서 DynamoDB 호출은 끝부분에 몰려 있고 앞부분은 빈 시간" loading="lazy"></a>
+            <figcaption>수정 전 X-Ray — DynamoDB 호출은 끝에 몰려 있고 앞 2.6초는 빈 시간</figcaption>
+          </figure>
+        </div>
+
+        <div class="case">
+          <h4>알람은 울렸는데 아무도 받지 못했다 <span class="case-result">교훈</span></h4>
+          <dl>
+            <div><dt>발견</dt><dd>Worker 실패 때 알람은 ALARM으로 바뀌었는데 메일을 받은 적이 없음</dd></div>
+            <div><dt>추적</dt><dd>SNS 주제의 구독이 0개. CloudFormation에는 이메일 구독이 "생성 완료"로 남아 있음</dd></div>
+            <div><dt>원인</dt><dd>이메일 구독은 받은 사람이 확인 링크를 눌러야 활성화되고, 48시간 안에 확인하지 않으면 AWS가 지움. CloudFormation은 이를 모름</dd></div>
+            <div><dt>배운 것</dt><dd>"알람을 만들었다"와 "사람이 받는다"는 다르다. 알람 시험은 "보냈다"가 아니라 "받았다"까지 확인해야 함</dd></div>
+          </dl>
+        </div>
+
+        <div class="case">
+          <h4>승인이 5분을 넘기자 배포가 깨지고, 재시도는 앞선 plan을 집었다 <span class="case-result">개선 설계</span></h4>
+          <dl>
+            <div><dt>발견</dt><dd>전체 흐름 시험에서 plan은 승인 후 성공했는데 콘솔 배포 상태가 계속 "plan 대기"</dd></div>
+            <div><dt>추적</dt><dd>배포 Worker가 332초 뒤 실패. 16분 뒤 SQS가 재배달한 2차 시도는 10초 만에 끝났는데, apply 로그의 run-id가 사람이 나중에 승인한 plan이 아니라 첫 plan</dd></div>
+            <div><dt>원인</dt><dd>Worker가 plan 결과를 5초 × 60번만 확인하고, plan run을 이름(배포·commit)으로 찾아 새 run이 목록에 뜨기 전 옛 run을 집음</dd></div>
+            <div><dt>판단</dt><dd>두 plan의 정규화 해시가 같아 결과는 맞았지만, 그 사이 AWS 상태가 바뀌었다면 낡은 plan이 쓰일 수 있었음. plan도 완료 Event로 Worker를 깨우고, 요청 때 받은 고유 값으로 run을 찾도록 고칠 계획</dd></div>
+          </dl>
+        </div>
+
+        <div class="case">
+          <h4>대시보드 하나 때문에 스택 전체가 롤백됐다 <span class="case-result">재발 방지 테스트</span></h4>
+          <dl>
+            <div><dt>발견</dt><dd>main 병합 뒤 플랫폼 배포가 실패해 UPDATE_ROLLBACK_COMPLETE, Lambda 8개까지 이전 코드로 롤백</dd></div>
+            <div><dt>추적</dt><dd>CloudFormation 이벤트에서 대시보드 하나만 CREATE_FAILED, 메시지가 잘려 위치만 보임 → 같은 본문을 PutDashboard API에 직접 보내 전체 오류 확인</dd></div>
+            <div><dt>원인</dt><dd>대시보드 SEARCH 식 7개를 배열이 아니라 객체로 넣음</dd></div>
+            <div><dt>결과</dt><dd>배열로 고치고 임시 대시보드로 사전 검증, "모든 metrics 항목은 배열" 테스트 추가(수정 전 템플릿에서 7건 실패) → 재배포 성공</dd></div>
+          </dl>
+        </div>
+        <p class="note">이 밖에도 검증하면서 찾은 결함 21건을 증상·원인·조치로 기록했습니다(18건 수정, 3건은 개선 설계까지).</p>
+
+        <h3 class="sub">신뢰성과 장애 주입</h3>
+        <ul>
+          <li><strong>배달 횟수로 실패 확정</strong> — 1·2번째 실패는 재시도, 3번째는 FAILED로 기록, 기록조차 못 하면 DLQ. "진행 중"으로 영원히 남는 작업이 없음. DLQ 소비 Lambda(DLQ가 비어 알람이 의미를 잃음), 알람 → Lambda(작업 번호를 모름)와 비교해 선택</li>
+          <li><strong>Outbox</strong> — Job과 전송 의도를 함께 저장하고 Sweeper가 1분마다 재전송</li>
+          <li><strong>멱등 저장</strong> — 재배달된 작업이 처음부터 다시 돌아도 결과가 중복되지 않음</li>
+          <li><strong>리소스가 없을 때</strong> — 평가 실패 대신 "미판정"과 Drift 불일치로 기록</li>
+        </ul>
+        <p><strong>장애 주입 (2026-12-03)</strong> — 고객 읽기 Role에 모든 동작을 거부하는 임시 정책을 붙이고 평가를 요청했습니다.</p>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>시각 (UTC)</th><th>관측</th></tr></thead>
+            <tbody>
+              <tr><td>07:28</td><td>1차 시도 실패(S3 읽기 거부), Worker 오류 알람 ALARM</td></tr>
+              <tr><td>07:45</td><td>가시성 960초 뒤 2차 시도 실패, 알람 다시 ALARM</td></tr>
+              <tr><td>08:00</td><td>3차 시도 실패 → Job FAILED(실패 단계 LOAD_IAC), 실패를 기록했으므로 DLQ 0건</td></tr>
+              <tr><td>08:01</td><td>차단 정책 제거</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">발견 — 리소스 하나를 못 읽어도 평가 전체가 멈췄습니다. 좌표별 실패를 따로 남기는 원칙이 재료 수집 단계에는 적용되지 않았다는 것을 이 실험으로 알았습니다.</p>
+
+        <h3 class="sub">보안 경계</h3>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>위협</th><th>통제</th></tr></thead>
+            <tbody>
+              <tr><td>플랫폼이 고객 인프라를 직접 변경</td><td>고객 AWS 접근은 읽기 전용 Role 하나. 쓰기 권한이 없고 변경은 고객 Actions만</td></tr>
+              <tr><td>다른 고객 데이터 조회</td><td>고객 범위는 요청 본문이 아니라 Cognito가 서명한 토큰 claim에서만 옴(Pre-Token Lambda). 자가 가입 끔</td></tr>
+              <tr><td>AI 입력으로 민감 정보 유출</td><td>읽기 어댑터가 필드 allow-list로 투영 — UserData·태그 값·DB 사용자명·Endpoint는 모델 입력·저장 어디에도 없음</td></tr>
+              <tr><td>GitHub 권한 과다</td><td>GitHub App, 용도별 installation token(읽기 / PR), 장기 PAT 없음</td></tr>
+              <tr><td>비밀값 · 관측 데이터 유출</td><td>Secrets Manager·Environment secret, gitleaks + 훅. 로그·지표에 고객·계정·리소스 식별자 없음</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">보안 테스트 134개가 이 경계(템플릿 Role 권한, 투영 필드, 배포 workflow 단계 순서 등)를 고정합니다.</p>
+
+        <h3 class="sub">AI 판정 경계</h3>
+        <p>핵심 질문은 "생성형 AI를 보안 판정에 어디까지 믿을 수 있는가"였습니다. 답은 AI가 판단할 일을 최소로 줄이고, 그 출력을 코드가 검증하는 것입니다.</p>
+        <ul>
+          <li><strong>사실 · 해석 · 모름</strong> — 값으로 확정되는 것(공개 차단 플래그, SG의 0.0.0.0/0 등)은 코드가, 문장 해석은 코드가 보류한 좌표만 AI가, 근거가 없으면 "미판정"(PASS가 아님)</li>
+          <li><strong>AI가 고르는 것은 좁게</strong> — 판정·설명·허용된 근거의 부분집합뿐. Rule·Severity·대상·Coverage는 코드와 사람이 정함</li>
+          <li><strong>측정으로 모델 선정</strong> — Bedrock 45개 모델 비교 후 역할별 재측정: 평가 정확도 0.41 → 0.94, 조치 패치 해결률 0.98(회귀 0, terraform validate 실패 0)</li>
+          <li><strong>틀려도 안전한 쪽으로</strong> — 모든 측정에서 위반을 통과로 본 경우 0건. AI 오류는 "판정 보류" 방향으로만 나도록 경계를 설계</li>
+        </ul>
+
+        <h3 class="sub">비용</h3>
+        <ul>
+          <li><strong>상시 컴퓨트 없음</strong> — Lambda·HTTP API·SQS·DynamoDB on-demand라 쉬는 동안 고정비가 거의 0</li>
+          <li><strong>평가 대상은 시연 때만</strong> — 저장된 삭제 plan으로 지우고 같은 코드로 복원. state lineage가 이어져(serial 5 → 6) 지웠다 만들어도 Terraform 기록이 끊기지 않음</li>
+          <li><strong>시간당 비용 스위치</strong> — EC2·RDS·ALB는 기본 꺼짐(실수로 함께 생성된 뒤 도입)</li>
+          <li><strong>호출 줄이기</strong> — 비싼 모델은 호출 수가 가장 적은 조치에만, 코드 판정을 우선해 같은 Case의 Bedrock 호출 48 → 20</li>
+        </ul>
+
+        <h3 class="sub">검증 결과와 한계</h3>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>항목</th><th>결과</th></tr></thead>
+            <tbody>
+              <tr><td>폐루프 라이브 E2E</td><td>평가 → AI PR → 승인 2회 → apply → 자동 재평가 완주, 평가 좌표 126/126</td></tr>
+              <tr><td>점수 경계 라이브</td><td>24 Case × 5회 — 코드 판정 14/14, AI 9/10 → 결함 수정 후 10/10, 반복 일치 1.0</td></tr>
+              <tr><td>리소스 Golden</td><td>EC2·RDS·ALB 27개 좌표 × 5회 모두 기준 충족</td></tr>
+              <tr><td>정책 원문 → Rule</td><td>사내 체크리스트 50.7KB에서 후보 139개, 사람이 만든 seed 16개 중 14개 일치</td></tr>
+              <tr><td>자동 테스트</td><td>2,135개 — unit 1,730 · contract 248 · integration 23 · security 134</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">
+          <strong>한계</strong> — 단일 계정·단일 리전. 평가 대상은 S3·EC2·RDS·ALB와 계정 단위 통제 7개이고, EC2·RDS·ALB는 비용 때문에 합성 데이터로만 검증했습니다.
+          정책 문서는 조각을 차례로 처리해 약 150KB가 한계이고, 알람 임계값은 실제 트래픽 없이 정한 추정값입니다.
+        </p>
 
         <h3 class="sub">근거 자료</h3>
         <div class="doc-links">
@@ -103,19 +360,19 @@
 
       <!-- ================= 2. 증강 알까기 ================= -->
       <article class="pj" id="alkkagi">
-        <div>
-          <p class="pj-kicker">팀 · 2026.10 – 2026.11 / 개인 운영 · 2026.11 – 진행 중</p>
-          <h2>증강 알까기 — 실시간 웹 대전 게임 배포·운영</h2>
-        </div>
-        <p class="lead">
-          알까기에 방해요소를 더한 1:1 온라인 대전 웹 게임입니다. 팀 기간에는 기능 구현과 작업·결정 기록 관리를 주도했고,
-          개인 운영으로 바꾼 뒤에는 “동시 접속 50명·가동률 95%·계정 손실 없음·월 1만 원 이하”를 운영 기준으로 정해
-          무료 PaaS(Render + Neon)에서 직접 관리하는 VM으로 옮기고 <a href="https://playalkkagi.com" target="_blank" rel="noopener">playalkkagi.com</a>을 열었습니다.
-        </p>
-        <div class="tags">
-          <span class="tag">Docker Compose</span><span class="tag">Caddy</span><span class="tag">Cloudflare</span><span class="tag">R2</span>
-          <span class="tag">PostgreSQL</span><span class="tag">pgBackRest</span><span class="tag">systemd</span><span class="tag">GitHub Actions</span>
-        </div>
+        <header class="pj-head">
+            <p class="pj-kicker">팀 · 2026.10 – 2026.11 / 개인 운영 · 2026.11 – 진행 중</p>
+            <h2>증강 알까기 — 실시간 웹 대전 게임 배포·운영</h2>
+          <p class="lead">
+            알까기에 방해요소를 더한 1:1 온라인 대전 웹 게임입니다. 팀 기간에는 기능 구현과 작업·결정 기록 관리를 주도했고,
+            개인 운영으로 바꾼 뒤에는 “동시 접속 50명·가동률 95%·계정 손실 없음·월 1만 원 이하”를 운영 기준으로 정해
+            무료 PaaS(Render + Neon)에서 직접 관리하는 VM으로 옮기고 <a href="https://playalkkagi.com" target="_blank" rel="noopener">playalkkagi.com</a>을 열었습니다.
+          </p>
+          <div class="tags">
+            <span class="tag">Docker Compose</span><span class="tag">Caddy</span><span class="tag">Cloudflare</span><span class="tag">R2</span>
+            <span class="tag">PostgreSQL</span><span class="tag">pgBackRest</span><span class="tag">systemd</span><span class="tag">GitHub Actions</span>
+          </div>
+        </header>
 
         <figure class="figure">
           <img src="../assets/img/alkkagi/itch-deploy.png" alt="증강 알까기 배포 경로와 실행 환경: Cloudflare, HostHatch VM, Docker, R2 백업, Discord 알림" loading="lazy">
@@ -162,15 +419,15 @@
 
       <!-- ================= 3. project-harness ================= -->
       <article class="pj" id="harness">
-        <div>
-          <p class="pj-kicker">개인 · 2026.12</p>
-          <h2>project-harness — AI 개발 워크플로 스캐폴딩</h2>
-        </div>
-        <p class="lead">
-          프로젝트 성격을 물어 필요한 문서·Git hook·스크립트만 만들어 주는 에이전트 스킬입니다.
-          큰 프로젝트에서 검증한 문서 기반 워크플로를 작은 프로젝트에도 쓸 수 있게 일반화했습니다.
-        </p>
-        <div class="tags"><span class="tag">Shell</span><span class="tag">Git hooks</span><span class="tag">GitHub Actions</span><span class="tag">Claude Code</span><span class="tag">Codex</span></div>
+        <header class="pj-head">
+            <p class="pj-kicker">개인 · 2026.12</p>
+            <h2>project-harness — AI 개발 워크플로 스캐폴딩</h2>
+          <p class="lead">
+            프로젝트 성격을 물어 필요한 문서·Git hook·스크립트만 만들어 주는 에이전트 스킬입니다.
+            큰 프로젝트에서 검증한 문서 기반 워크플로를 작은 프로젝트에도 쓸 수 있게 일반화했습니다.
+          </p>
+          <div class="tags"><span class="tag">Shell</span><span class="tag">Git hooks</span><span class="tag">GitHub Actions</span><span class="tag">Claude Code</span><span class="tag">Codex</span></div>
+        </header>
         <h3 class="sub">한 일</h3>
         <ul>
           <li>저장소를 감지(스택·검사 명령·GitHub 여부)하고 모르는 것만 묻는 흐름 설계</li>
@@ -188,19 +445,19 @@
 
       <!-- ================= 4. AWS 마이그레이션 ================= -->
       <article class="pj" id="aws-migration">
-        <div>
-          <p class="pj-kicker">개인 · 2026.07 (약 2주)</p>
-          <h2>파일 공유 서비스 온프레미스 → AWS 마이그레이션</h2>
-        </div>
-        <p class="lead">
-          Spring Boot 파일 공유 API를 Docker Compose 기준선에서 Terraform으로 구성한 AWS로 옮겼습니다.
-          옮긴 뒤 장애와 잘못된 배포를 일부러 넣어 감지·복구·롤백을 측정하고, 설계 대안을 비교해 개선 세 가지를 다시 측정했습니다.
-        </p>
-        <div class="tags">
-          <span class="tag">Terraform</span><span class="tag">ECS Fargate</span><span class="tag">Aurora Serverless v2</span>
-          <span class="tag">ElastiCache</span><span class="tag">S3</span><span class="tag">GuardDuty</span>
-          <span class="tag">GitHub Actions</span><span class="tag">CloudWatch</span>
-        </div>
+        <header class="pj-head">
+            <p class="pj-kicker">개인 · 2026.07 (약 2주)</p>
+            <h2>파일 공유 서비스 온프레미스 → AWS 마이그레이션</h2>
+          <p class="lead">
+            Spring Boot 파일 공유 API를 Docker Compose 기준선에서 Terraform으로 구성한 AWS로 옮겼습니다.
+            옮긴 뒤 장애와 잘못된 배포를 일부러 넣어 감지·복구·롤백을 측정하고, 설계 대안을 비교해 개선 세 가지를 다시 측정했습니다.
+          </p>
+          <div class="tags">
+            <span class="tag">Terraform</span><span class="tag">ECS Fargate</span><span class="tag">Aurora Serverless v2</span>
+            <span class="tag">ElastiCache</span><span class="tag">S3</span><span class="tag">GuardDuty</span>
+            <span class="tag">GitHub Actions</span><span class="tag">CloudWatch</span>
+          </div>
+        </header>
 
         <figure class="figure">
           <img src="../assets/img/aws-migration/aws-architecture.png" alt="AWS 구성도: ALB, ECS Fargate, Aurora, ElastiCache, S3, GuardDuty 이벤트 파이프라인" loading="lazy">
@@ -271,18 +528,18 @@
 
       <!-- ================= 5. PLOG ================= -->
       <article class="pj" id="plog">
-        <div>
-          <p class="pj-kicker">개인 · 2026.10 – 운영 중</p>
-          <h2>PLOG — 채용공고 수집·분석 대시보드</h2>
-        </div>
-        <p class="lead">
-          채용공고 수집, 채용시장 분석, 지원 관리를 한곳에서 하는 대시보드입니다. 제 취업 준비에 직접 쓰면서 운영하고 있습니다.
-          GitHub → Vercel → Neon으로 배포하고, ChatGPT 예약 작업이 OAuth로 인증한 MCP 서버를 통해 원문을 확인한 공고를 모아 옵니다.
-        </p>
-        <div class="tags">
-          <span class="tag">Node.js</span><span class="tag">Vercel</span><span class="tag">Neon PostgreSQL</span>
-          <span class="tag">MCP</span><span class="tag">OAuth</span><span class="tag">Gitleaks</span>
-        </div>
+        <header class="pj-head">
+            <p class="pj-kicker">개인 · 2026.10 – 운영 중</p>
+            <h2>PLOG — 채용공고 수집·분석 대시보드</h2>
+          <p class="lead">
+            채용공고 수집, 채용시장 분석, 지원 관리를 한곳에서 하는 대시보드입니다. 제 취업 준비에 직접 쓰면서 운영하고 있습니다.
+            GitHub → Vercel → Neon으로 배포하고, ChatGPT 예약 작업이 OAuth로 인증한 MCP 서버를 통해 원문을 확인한 공고를 모아 옵니다.
+          </p>
+          <div class="tags">
+            <span class="tag">Node.js</span><span class="tag">Vercel</span><span class="tag">Neon PostgreSQL</span>
+            <span class="tag">MCP</span><span class="tag">OAuth</span><span class="tag">Gitleaks</span>
+          </div>
+        </header>
         <figure class="figure">
           <img src="../assets/img/plog/plog-architecture.svg" alt="PLOG 운영 배치도: GitHub, Vercel, Neon, Neon Auth, ChatGPT 예약 작업" loading="lazy">
           <figcaption>운영 배치도 · GitHub → Vercel → Neon, ChatGPT 예약 작업은 OAuth MCP로 연결</figcaption>
