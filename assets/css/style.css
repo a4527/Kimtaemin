@@ -321,6 +321,8 @@ figure { margin: 0; }
 .line h3 { font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
 .line p { font-size: 14px; color: var(--muted); margin-top: 3px; }
 .line p.strong { color: var(--fg); margin-top: 0; }
+.line .lab-link { color: var(--accent-2); font-weight: 600; }
+.line .lab-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .inline-link { font-size: 13px; font-weight: 600; color: var(--accent); margin-left: 6px; }
 
 /* 기술: 그룹별 칩 */
